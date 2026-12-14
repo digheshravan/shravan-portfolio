@@ -103,8 +103,8 @@ src/
     Lab.jsx                    ?lab=1 concept lab
 docs/adr/                      17 ADRs (0008, 0009 superseded) — read the README there first
 PRODUCT.md                     product/positioning/evidence/privacy — ACCURATE
-DESIGN.md                      visual system — PARTLY STALE (see §10)
-README.md                      STALE (describes an old icosahedron hero + panel tilts that no longer exist)
+DESIGN.md                      visual system — current (rewritten 2026-12-14)
+README.md                      overview, stack, architecture — current (rewritten 2026-12-14)
 HANDOVER.md                    historical (Aug 2026 Windows→Mac move)
 ```
 
@@ -141,7 +141,7 @@ After an "unslop" pass (a craft pass removing generic AI-template tells) and an 
 - **Weights 400–500** for headings (nav monogram 600). No 700+.
 - **No italics** — `em, i { font-style: normal }` globally. Emphasis is by color (`--fg` vs `--fg-2`).
 - **No glows, gradients on text, grain, magnetic buttons, parallax, scroll skew, hover lifts/scales, or section tilt-ins.** These were deliberately removed.
-- Radii: buttons 10px, chips/pills/copy button 6px, cards ~12–18px.
+- Radii: buttons, chips, pills and the copy button 6px; metric tiles 12px; About cards 18px; case frame 22px.
 - Motion: one short entrance per element (y 16px → 0, 0.7 s, `out-expo`), triggered once. Hover = color/border change only. Finite loops only (cue line runs 3 cycles).
 - No decorative numbering: section `01–04` indices and skill-row indices/counts were removed — numbers on this site mean citations.
 - Type sizes: body copy 16–17px; information labels (dates, metric names, project kind, menu footer) 12px; purely decorative mono 11px floor.
@@ -211,8 +211,7 @@ Verified for `40a23d9`: build passes, `git diff --check` clean, console clean, c
 
 ## 10. Known stale docs and loose ends
 
-- **`README.md`** describes an old iridescent-icosahedron hero, `Artifact.jsx`, Marquee/DeviceMock and per-section 3D tilt transitions — none exist now. Needs a rewrite from §4/§6 of this file.
-- **`DESIGN.md`** predates the unslop pass: it still describes uppercase tracked labels, Instrument Serif italics, 700-weight headings, grain, glows and the old accent meaning. §5 here is authoritative until DESIGN.md is updated.
+- `README.md` and `DESIGN.md` were rewritten on 2026-12-14 and match `40a23d9`. `.impeccable/design.json` is still the August 2026 violet/cyan-era export and is stale; regenerate it from DESIGN.md if that tool is used again.
 - **ADRs that no longer match code:**
   - ADR-0006 (per-element perspective for section transitions) — the section tilt was removed with `useScrollChoreography.js`; candidate for "Superseded".
   - ADR-0014 says the accent means "resolved"; it now primarily means "citation" — needs a new ADR (e.g. 0018 "The citation mark is the signature; the accent marks evidence").
@@ -232,7 +231,7 @@ Verified for `40a23d9`: build passes, `git diff --check` clean, console clean, c
    - C — *Quiet + Signal* (near-empty ground with one live signal).
    Research artifacts (owner's claude.ai account): concepts canvas `https://claude.ai/artifact/S2FDyCyQPFjpTJYR2BqmNW`, 35-reference atlas `https://claude.ai/artifact/1JYXa68ioMmsQgW7hmpoCA`. The 3D background and preloader stay as they are until the owner picks.
 3. Whether to restore the skill-row item counts (removed in `40a23d9` as competing numerals).
-4. Docs refresh (README/DESIGN/ADRs in §10) — not yet approved as a task.
+4. ADR refresh (§10) — not yet approved as a task. README and DESIGN.md were rewritten on 2026-12-14.
 
 ## 12. How to work on this project
 

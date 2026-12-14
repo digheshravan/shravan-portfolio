@@ -1,6 +1,6 @@
 ---
 name: Shravan Dige Portfolio
-description: A near-black field where complexity resolves into a system — rows, nodes, links and layers standing in for information, entities, flow and architecture, with one vermillion accent marking whatever just resolved.
+description: An annotated-document portfolio on a near-black field. Every claim carries a small citation mark that resolves to its evidence; behind the page, rows, nodes, links and layers rebuild each project's pipeline. One vermilion accent, reserved for the marks.
 colors:
   ground: "#08080A"
   ground-soft: "#0D0D12"
@@ -21,33 +21,44 @@ typography:
     fontWeight: 400
     lineHeight: 0.88
     letterSpacing: "-0.015em"
+  title:
+    fontFamily: "Fraunces, 'Playfair Display', Georgia, serif"
+    fontSize: "min(clamp(2.2rem, 6.2vw, 5rem), 12.5vw)"
+    fontWeight: 500
+    letterSpacing: "-0.055em"
+    lineHeight: 0.98
   headline:
     fontFamily: "Fraunces, 'Playfair Display', Georgia, serif"
     fontSize: "clamp(1.8rem, 3.2vw, 2.8rem)"
-    fontWeight: 700
+    fontWeight: 500
+    letterSpacing: "-0.035em"
     lineHeight: 1.02
-  title:
-    fontFamily: "Fraunces, 'Playfair Display', Georgia, serif"
-    fontSize: "clamp(2.2rem, 6.2vw, 5rem)"
-    fontWeight: 700
-    letterSpacing: "-0.055em"
-    lineHeight: 0.98
   body:
     fontFamily: "'Inter Tight', 'Helvetica Neue', Arial, sans-serif"
-    fontSize: "clamp(0.96rem, 1.15vw, 1.08rem)"
+    fontSize: "clamp(1rem, 1.15vw, 1.08rem)"
     fontWeight: 400
     lineHeight: 1.55
   label:
     fontFamily: "'JetBrains Mono', ui-monospace, monospace"
-    fontSize: "clamp(0.62rem, 0.72vw, 0.75rem)"
+    fontSize: "0.75rem"
     fontWeight: 400
     lineHeight: 1.4
-    letterSpacing: "0.14em"
-  accent:
+    letterSpacing: "0.02em"
+  micro:
+    fontFamily: "'JetBrains Mono', ui-monospace, monospace"
+    fontSize: "0.6875rem"
+    fontWeight: 400
+    letterSpacing: "0.02em"
+  quote:
     fontFamily: "'Instrument Serif', Georgia, serif"
-    fontSize: "1.1em"
-    fontStyle: italic
-    letterSpacing: "-0.01em"
+    fontSize: "clamp(1rem, 1.5vw, 1.2rem)"
+    fontStyle: normal
+    lineHeight: 1.5
+  cite:
+    fontFamily: "'JetBrains Mono', ui-monospace, monospace"
+    fontSize: "0.6875rem"
+    fontWeight: 500
+    color: "{colors.accent-ink}"
 spacing:
   gutter: "clamp(20px, 4.2vw, 72px)"
   section: "clamp(6rem, 14vh, 12rem)"
@@ -56,21 +67,24 @@ components:
   button-primary:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.ground}"
-    rounded: "100px"
+    rounded: "6px"
     padding: "0.95em 1.6em"
   button-ghost:
     textColor: "{colors.ink}"
-    rounded: "100px"
+    rounded: "6px"
     padding: "0.95em 1.6em"
   chip:
     textColor: "{colors.ink-muted}"
-    typography: "{typography.label}"
-    rounded: "100px"
+    typography: "{typography.micro}"
+    rounded: "6px"
     padding: "0.42em 0.85em"
   pill:
-    typography: "{typography.label}"
-    rounded: "100px"
+    typography: "{typography.micro}"
+    rounded: "6px"
     padding: "0.3em 0.7em"
+  citation-note:
+    textColor: "{colors.ink-quiet}"
+    fontSize: "0.8125rem"
   case-frame:
     backgroundColor: "{colors.ground-soft}"
     rounded: "22px"
@@ -79,356 +93,293 @@ components:
 
 # Design System: Shravan Dige Portfolio
 
+> Current as of commit `40a23d9` (December 2026), after the "unslop" craft pass
+> and the second Apple-HIG audit. Where this file and the code disagree, the
+> code wins. Fix this file.
+
 ## Overview
 
-**Creative North Star: "Complexity → System"**
+**Direction**
 
-The site's thesis is the pattern behind every project on the CV: take
-something dense and unstructured, and produce a system that makes it usable.
-The visual language argues the same point rather than illustrating it from a
-distance — a composable vocabulary of four instanced 3D primitives (rows,
-nodes, links, layers, ADR-0010) that stands in for information, entities,
-flow and architecture, reconfiguring itself as the page's own argument moves
-from complexity toward a resolved structure.
+- **Product:** a software and AI portfolio showing systems that read and reason
+  over real documents (PetPal AI, DocMind, the IPO Prospectus Risk Decoder),
+  plus full-stack products.
+- **Character:** exact, studious, quietly confident.
+- **World:** annotated documents: footnotes, citations, margins, the evidence
+  behind a claim.
+- **Moments:** the hero's 3D "Living System Layers", and each project's
+  pipeline rebuilding in 3D as it scrolls.
+- **Signature:** the **citation mark**. A small accent-coloured number sits
+  beside a claim and resolves to a note that links to the evidence.
 
-Nothing about the chrome competes with that. Type is a Didone-class serif at
-enormous scale doing the shouting and a narrow humanist doing the talking,
-with a monospace layer for anything that's a measurement rather than a
-sentence. The palette is near-black with warm off-white ink and exactly one
-saturated colour, reserved for one meaning: *this has resolved*. Status
-reads by shape and label, not by hue.
+The underlying thesis is unchanged from V2, **"Complexity → System"**. Every
+project takes something dense and unstructured and makes it usable. The 3D
+layer argues that visually; the citation marks argue it in the copy, where
+each claim points at its proof.
 
-**Key Characteristics:**
+**Key characteristics**
 
-- Near-black ground with warm off-white ink; three tonal steps, no light
-  counterpart.
-- One accent, one meaning — the resolved or active part of whatever's on
-  screen. Nothing else on the page is saturated.
-- A high-contrast Didone display serif at enormous, open-tracked scale
-  against a monospace data layer.
-- The 3D vocabulary is architecture, never ambient decoration (ADR-0011) —
-  a node or link exists because something specific is named, not because a
-  field needed filling.
-- Motion is scroll-driven and single-clocked (ADR-0001); the frameloop
-  itself is gated to actual activity (ADR-0013).
+- Near-black ground, warm off-white ink, hairlines. Quiet chrome.
+- One accent, owned almost entirely by the citation marks.
+- Sentence case everywhere. Headings at weight 500. No italics.
+- A Didone-class display serif for the name and headlines, a humanist sans for
+  text, and mono for data.
+- One short entrance per element. Hover changes color only. No glows, grain,
+  parallax, magnetism, lifts or looping decoration.
+- The 3D is architecture, never ambient decoration (ADR-0011).
 
 ## Colors
 
-One accent against a near-black, warm-neutral field. There is no second
-saturated colour anywhere in the system (ADR-0014) — the previous
-iridescent triad and status-colour pair are both gone.
-
 ### Accent
 
-- **Accent** (`#E0472C`): The system's one meaning-bearing colour — *this is
-  resolved, active, or the answer*. Used on the active fraction of a 3D
-  formation, the active nav link, `:focus-visible`, `::selection`, and the
-  "Flagship" pill. Measured at 4.78:1 against the ground — legal for text,
-  thin margin.
-- **Accent Ink** (`#E9674B`): The same hue at 6.09:1, used wherever accent
-  colour needs to carry small, sustained text (case-study pipeline labels
-  mid-scrub, the resume link).
+- **Accent** (`#E0472C`, 4.78:1 on ground) and **Accent Ink** (`#E9674B`,
+  6.09:1, used for small text).
+- **Reserved uses, and nothing else:**
+  1. **Citation marks** (`.cite`): the main job.
+  2. The "available" status dot (`.dot`) on the Contact kicker.
+  3. The keyboard focus ring (`:focus-visible`) and `::selection`.
+  4. The active pipeline step in Work.
+  5. The resolved fraction of the 3D system (`scene.active` → `uAccent`).
+- The rest of the chrome is neutral: pills (including "Flagship" and
+  "Technical Internship"), list bullets, badges, the scroll-progress bar, nav
+  dots, skill-row rules and hover states.
+- Known leftovers outside `<main>`: the cursor label and the preloader counter
+  still tint toward the accent. They are acceptable but under review.
 
 ### Neutral
 
-- **Ground** (`#08080A`): The page. Near-black, never pure `#000`.
-- **Ground Soft** (`#0D0D12`) and **Ground Lift** (`#121219`): The two
-  raised tones — surfaces separate by tone, not by shadow.
-- **Ink** (`#F2EFE9`): Warm off-white. Headlines, primary text, and the fill
-  of primary buttons.
-- **Ink Muted** (64%), **Ink Quiet** (56%), **Ink Faint** (50%): The
-  descending text ramp. The floor is deliberately compressed — `0.485` is
-  the lowest alpha that clears 4.5:1 on this ground, so a fourth,
-  even-fainter legible tier does not exist here.
-- **Mark** (22%): Faint decorative marks only — separator dots, rail ticks.
-  Never text.
-- **Hairline** (10%) and **Hairline Strong** (18%): Separation and control
+- **Ground** `#08080A`; **Ground Soft** `#0D0D12`; **Ground Lift** `#121219`.
+  Surfaces are separated by tone, not by shadow.
+- **Ink** `#F2EFE9`: headlines, primary text, and the primary button's fill.
+- **Ink Muted** (64%), **Ink Quiet** (56%), **Ink Faint** (50%): the text
+  ramp. On screens at or below 900px these rise to 82%, 76% and 70%. 0.485 is
+  the lowest alpha that clears 4.5:1 on this ground.
+- **Mark** (22%): decorative marks only, never text.
+- **Hairline** (10%) and **Hairline Strong** (18%): separators, chip and card
   borders.
+- `color-scheme: dark` is set on `:root`. The site is dark only, by choice.
 
-### Named Rules
+### Named rules
 
-**The One-Accent Rule (ADR-0014).** The accent means exactly one thing —
-resolved, active, or correct — and nothing else on the page is saturated.
-Status (shipping vs. in development) is carried by the pill's *label*, not
-its colour: `.pill--live` (Flagship) is the one status pill that *does* use
-the accent, because a flagship project genuinely is the resolved, notable
-case; `.pill--learning` and `.pill--done` share one neutral treatment, since
-under this rule "in development" is the opposite of resolved and doesn't
-get its own hue.
+**The Evidence-Colour Rule.** The accent marks *evidence*, meaning a citation
+or the focused or active thing. Adding a new accent use needs a reason
+rooted in that meaning. This supersedes ADR-0014's "resolved" framing in
+practice; a new ADR should record it.
 
-**The Monochrome Chrome Rule.** Interface furniture — nav, rails, rules,
-cards, type — is greyscale at rest. Saturated colour at rest belongs to the
-3D layer's active fraction and to the Flagship pill only. Everything else
-earns colour by being hovered, focused, or active.
+**The Monochrome Chrome Rule.** Nav, rails, rules, cards, chips, pills and
+buttons are greyscale at rest and on hover.
 
 ## Typography
 
-**Display Font:** Fraunces (variable, `opsz` + `wght` axes only — the
-`SOFT`/`WONK` axes were deliberately left unrequested to keep the file
-small), falling back to Playfair Display, then Georgia
-**Body Font:** Inter Tight
-**Label / Mono Font:** JetBrains Mono
-**Accent Font:** Instrument Serif, italic only
+| Role | Family | Size | Weight | Notes |
+|---|---|---|---|---|
+| Display | Fraunces | `clamp(3.1rem, 14.4vw, 13.5rem)` | 400 | The name only, per-glyph masks, tracking −0.015em, the one uppercase display exception |
+| Title | Fraunces | `min(clamp(2.2rem, 6.2vw, 5rem), 12.5vw)` | 500 | Section headings (`SectionHead`); the `12.5vw` cap keeps the longest word on a phone at 200% text |
+| Headline | Fraunces | `clamp(1.8rem, 3.2vw, 2.8rem)` | 500 | Case-study titles, skill groups, contact title (larger) |
+| Body | Inter Tight | 16–17px (`1rem`–`1.0625rem`, fluid) | 400 | Hero lede 17px; cards, blurbs, summaries ≥ 16px |
+| Note | Inter Tight | `0.8125rem` (13px) | 400 | Citation notes |
+| Label | JetBrains Mono | `0.75rem` (12px) | 400 | Information: dates, metric names, project kind, menu footer |
+| Micro | JetBrains Mono | `0.6875rem` (11px, `--t-micro`) | 400 | The floor. Chips, pills, nav links, eyebrow, purely decorative mono |
+| Quote | Instrument Serif | `clamp(1rem, 1.5vw, 1.2rem)` | 400 | The experience judgment callout, upright |
+| Cite | JetBrains Mono | 11px | 500 | `tabular-nums`, Accent Ink, superscript beside a claim |
 
-**Character:** A Didone-class serif carrying the display voice — high
-stroke contrast, hairline joins, open at rest rather than condensed — a
-narrow humanist doing the running text, a monospace doing the measuring,
-and one italic serif allowed in as the single moment of warmth per section.
+### Named rules
 
-Fraunces replaced Archivo (a variable grotesk previously manipulated along
-a `wdth` axis for a handful of tight, condensed treatments) mid-build.
-Fraunces has no `wdth` axis, so each of those eleven sites was migrated by
-its actual effect rather than left inert: the widest nudges (92–95) simply
-dropped, since Fraunces' own proportions at regular tracking already read
-correctly; mid-range nudges (86–90) became small additional negative
-letter-spacing; the hard-condensed end (74–80) moved to the body font
-outright, since a high-contrast serif compressed to 74% width doesn't exist
-and shouldn't be faked.
+- **Sentence case everywhere.** No uppercase, wide-tracked labels. Mono
+  tracking is `0.02em`.
+- **Hierarchy comes from size and colour, not weight.** Headings sit at 500
+  (the nav monogram at 600). Nothing is 700 or heavier.
+- **No italics.** `em, i { font-style: normal }` globally. Emphasis is colour:
+  `--fg` against `--fg-2` (for example `.hero__claim`).
+- **No text below 11px.** Small text never gets negative tracking.
+- **Mono means data.** JetBrains Mono appears only on measurements,
+  identifiers, dates, stack names and citation numerals.
+- **Numbers mean citations.** Decorative indices (`01`–`04` on sections and
+  skill rows, zero-padded counts) were removed so a numeral on this site reads
+  as a footnote. Stats use plain figures ("4", not "04").
 
-### Hierarchy
+## The citation system (signature)
 
-Sizes are fluid `clamp()` expressions tuned per component; the invariants
-are the family, the weight, the tracking direction, and the role.
+Implemented in `src/components/Cite.jsx` and styled by `.cite` and `.notes` in
+`base.css`.
 
-- **Display** (400, `clamp(3.1rem, 14.4vw, 13.5rem)`, line-height 0.88,
-  tracking `-0.015em`): The name in the hero, set per-glyph in
-  overflow-hidden masks. Weight and tracking were tuned specifically for
-  this — a Didone-class serif at 800 weight with tight negative tracking
-  closes up its own hairline joins; regular weight, opened back to
-  `-0.015em`, is what makes the letterforms read at this size. Once per
-  page.
-- **Headline** (700, `clamp(1.8rem, 3.2vw, 2.8rem)`, line-height 1.02):
-  Case-study titles.
-- **Title** (700, `clamp(2.2rem, 6.2vw, 5rem)`, tracking `-0.055em`):
-  Section headlines (`SectionHead`).
-- **Body** (400, `clamp(0.96rem, 1.15vw, 1.08rem)`, line-height 1.55):
-  Running text.
-- **Label** (400, `0.62rem`, tracking `0.14em`, uppercase): Indices,
-  metadata, stack names, pipeline steps.
-- **Accent** (Instrument Serif, italic, `1.1em`): One emphasised word.
-
-### Named Rules
-
-**The One Italic Rule.** Instrument Serif italic marks exactly one word or
-phrase per section. Used twice in a view it stops being emphasis and
-becomes texture.
-
-**The Mono-Means-Data Rule.** JetBrains Mono is never decorative. It
-appears only where the content is genuinely a measurement, an identifier,
-or an index. If it could be a sentence, it is not mono.
+- **Mark:** `<Cite n={1} />` renders `<sup class="cite" aria-hidden>`.
+- **Note:** `<Note n claim note href />` renders the numeral again, then a link.
+  - `#section` links go through `scrollToSection()`, which smooth-scrolls and
+    moves keyboard focus to the section.
+  - External links open in a new tab with a hidden "(opens in new tab)".
+  - Screen readers hear "claim: note" in place of the visual numeral.
+- **Lists:** `<Notes items label />` renders an `<ol>`; a single note uses
+  `<p class="notes">`.
+- **Rule:** a claim gets a mark only when there is evidence to point at, either
+  on this page or at a public URL. Every mark resolves to a note.
+- **Numbering** restarts in each section.
+- **Placements:** Hero (3 claims), About (4 domain cards), Skills (1 per group,
+  numbered 1–4), Work (DocMind's measured figures, cited to its README),
+  Experience (the retrieval-choice callout, compared with DocMind). Contact
+  has none.
+- **Touch:** note links grow to at least 32px tall on coarse pointers.
 
 ## Layout
 
-A single centred column capped at `1600px` with a fluid gutter of
-`clamp(20px, 4.2vw, 72px)`, and vertical section rhythm of
-`clamp(6rem, 14vh, 12rem)`.
+- One centred column capped at `1600px` (`--maxw`), with a gutter of
+  `clamp(20px, 4.2vw, 72px)` and section rhythm of `clamp(6rem, 14vh, 12rem)`.
+- **Breakpoints:**
+  - `620px`: tokens and the gutter tighten.
+  - `820px`: footer and contact rows restack.
+  - `900px`: grids collapse to one column, Work drops its pins, the nav becomes
+    a burger, and the text ramp brightens.
+  - `1100px`: skill rows become a single column.
+  - `1180px`: the case-study frame narrows.
+- **Grids use `minmax(0, …)`** so long words can wrap instead of overflowing.
+  Display titles also carry `overflow-wrap: anywhere`.
+- **Measure:** running text under about 60ch; case copy about 48ch; notes are
+  one line each.
 
-Breakpoints in the order the system actually uses them: `620px` (token and
-gutter reductions), `780px`/`820px` (component-level height/width
-adjustments), `900px` (grids collapse to one column; the pinned Work case
-studies drop their pin entirely and stack — ADR-0017); `1100px` (skill rows
-restack); `1180px` (case-study frame narrows on in-between desktop widths).
+## The 3D system
 
-### Named Rules
+The 3D is a second expression of the page's argument (ADR-0010 to ADR-0012),
+not a background.
 
-**The Measure Rule.** Running text stays well under 60ch; case-study copy
-sits nearer 48ch. Wide columns get a narrower measure, not a bigger font.
-
-## The 3D System
-
-The 3D layer is not decoration behind the content — it's a second
-expression of the same argument the content is making (ADR-0010, ADR-0011,
-ADR-0012).
-
-- **Rows** — information: records, lines, a corpus.
-- **Nodes** — entities: a service, a store, a decision point. A hairline
-  square outline, not a filled dot.
-- **Links** — flow: a request, a retrieval hop, a dependency. Computed from
-  the same node positions the Nodes primitive uses, so a link never drifts
-  off its endpoints.
-- **Layers** — architectural strata: tiers, planes, documents.
-
-Composed via named formations (`SCATTER`, `ALIGN`, `DISTILL`, `BARS`,
-`STRATA`, `PIPE`, `CLUSTER4`, `LATTICE`, `RESOLVE`) that read as stages
-along the arc from complexity to a resolved system, crossfading through one
-mutable state singleton rather than mounting/unmounting components
-(ADR-0012). Each of the four flagship case studies gets a genuinely
-different character rather than one recoloured motif: DocMind moves
-layers → rows → a distilled node/link cluster → one resolved answer node;
-the IPO Risk Decoder extracts rows, turns them into scored bars, and
-interleaves a benchmark set; MediSlot is node/link-dominant, an explicit
-patient/doctor/clinic → hub → spine topology; Car Rental is layer-dominant,
-four strata lighting up as a request travels down the stack.
-
-`prefers-reduced-motion` (real OS setting *or* the `?motion=reduced` URL
-override) replaces the whole canvas with `StaticField` — a static SVG using
-the same vocabulary and accent, not an empty gradient (ADR-0016). The
-frameloop itself is gated to a hidden tab, an idle page, or genuine activity
-(ADR-0013), rather than rendering at full rate regardless of whether
-anything is moving or anyone is looking.
-
-### Named Rules
+- **Rows** stand for information, **Nodes** for entities (hairline square
+  outlines), **Links** for relationships (right-angle elbows, declared pairs
+  only), and **Layers** for architecture (hairline panes).
+- **Formations:** `SCATTER, ALIGN, DISTILL, BARS, STRATA, PIPE, CLUSTER4,
+  LATTICE, RESOLVE, LIVING`. Moving between them is a uniform crossfade driven
+  by the `scene` singleton.
+- **Hero, "Living System Layers":** six hairline panes, right of centre so the
+  name sits on empty space. An fbm "current" runs along their edges at
+  opacity 0.55.
+- **Per-project character:**
+  - DocMind: layers become rows, then a distilled cluster, then one resolved
+    node.
+  - IPO Risk Decoder: rows become scored bars, then a benchmark.
+  - MediSlot: a node and link topology.
+  - Car Rental: strata lighting up down the stack.
+- **Reduced motion:** `StaticField`, a static SVG built from the same
+  vocabulary (ADR-0016).
+- **Frameloop:** gated to activity (ADR-0013).
+- **Background open question:** the owner has not yet chosen among concepts
+  A (Marginalia), B (Systems Drawing) and C (Quiet + Signal). Until then the
+  3D stays as described here.
 
 **The Architecture-Not-Network Rule (ADR-0011).** Nodes and links are never
-random, never idle, and never ambient. A node sits where something is
-named; a link exists because two named things are related. This is what
-keeps the vocabulary out of the connected-dots-particle-network cliché that
-an earlier design pass explicitly rejected.
+random, never idle and never ambient.
 
-## Elevation & Depth
+## Elevation and depth
 
-Tonal and hairlined before glowing. Depth comes from moving between the
-three ground tones and from 1px lines at 10% ink, not from stacking
-shadows. The one enormous, deliberately soft structural shadow in the
-system sinks the pinned case-study frame into the page rather than lifting
-it off it; every other shadow in the system reports **state** — an accent
-glow means something is hovered or active.
+Depth comes from tone and hairlines, not shadow.
 
-### Shadow Vocabulary
-
-- **Stage lift** (`0 40px 120px -50px rgba(0,0,0,0.9)`): The case-study
-  frame, and only the case-study frame.
-- **Focus glow** (`0 8px 22px -10px rgba(224,71,44,0.65)`): A capability
-  row's items, lifting on hover.
-- **Edge glow** (`0 0 14px 1px rgba(224,71,44,0.55)`): The rule beneath an
-  active capability row.
-- **Live pulse** (`0 0 0 0 → 0 0 0 9px rgba(224,71,44,0)`): The animated
-  ring on the hero's status dot.
-
-### Named Rules
-
-**The Glow-Is-State Rule.** A shadow answers a question about state, not
-about height. If nothing is being hovered, focused, or reported as active,
-there is no shadow.
-
-**The Hairline-First Rule.** Reach for a 1px line at 10% ink before
-reaching for a border, a box, or a background.
+- **One shadow in the system:** the case-study frame's stage lift
+  (`0 40px 120px -50px rgba(0,0,0,0.9)` plus a 4% inset hairline). It
+  disappears in the stacked mobile and reduced-motion layout.
+- **No glows,** coloured shadows, pulse rings, grain or radial colour washes.
+  All were removed deliberately.
+- **Hairline first:** reach for a 1px line at 10% ink before a box, a fill or
+  a shadow.
 
 ## Shapes
 
-Radius here is functional but it is **not** a formal token scale — this was
-a deliberate, documented deviation from the original build plan, which
-called for a `--r-*` custom-property layer (Step 2 of the build order). By
-the time that step would have run, the whole visual system had already been
-rebuilt fresh rather than migrated forward from an old palette, which was
-the specific problem that token layer existed to solve — introducing it
-after the fact would have been a late structural CSS migration with no
-correctness need behind it, so it was left undone and is recorded here
-instead of implemented quietly. Radius values are plain pixel literals,
-chosen per component by the same functional grouping the values below
-describe:
+Radii are plain pixel values. A `--r-*` token layer was deliberately never
+built; see HANDOFF.md.
 
-- **Fully round** (`100px`): Anything interactive and inline — buttons,
-  chips, pills. Round means *press me* or *I am a label*.
-- **Case-study frame** (`22px`): The one large architectural surface in the
-  system.
-- **Metric tiles, panels** (`12–16px`): Smaller contained surfaces.
-- **Focus ring offset** (`2px`, via `outline-offset`): The tightest,
-  most structural mark in the system.
-
-Borders are almost always `1px solid` at 10% or 18% ink. Filled backgrounds
-are near-invisible gradients — `linear-gradient(150deg, rgba(20,20,28,0.92),
-rgba(8,8,10,0.94))` on the case-study frame — which read as a tonal shift
-rather than a box.
-
-### Named Rules
-
-**The Radius-Follows-Function Rule.** Round is interactive, mid-range is a
-contained panel, the largest value is architecture. A tile that becomes a
-button changes its radius.
+- **Controls,** meaning buttons, chips, pills and the copy button: `6px`.
+- **Metric tiles:** `12px`.
+- **About cards:** `18px`.
+- **Case-study frame:** `22px`, the one large architectural surface.
+- **Focus ring:** a 2px outline with an offset, in the accent.
+- **Nothing is a pill shape** except the 4px dots.
 
 ## Components
 
 ### Buttons
 
-- **Shape:** Fully round (`100px`).
-- **Primary:** Ink fill behind ground-coloured text, applied via a
-  `::before` layer so the fill can scale to `1.06` on hover while the label
-  stays put.
-- **Ghost:** Transparent with a `1px` hairline-strong border and ink text.
-- **Behaviour:** Wrapped in a magnetic component that pulls the shell
-  toward the cursor within a radius, with the inner label lagging the
-  shell — the lag is what reads as physical rather than as a transform.
+- 6px radius, `0.95em 1.6em` padding, `0.86rem` text at weight 500.
+- **Primary:** an ink fill (a `::before` layer) behind ground-coloured text.
+  Hover darkens the fill to `#d9d5cd`. No scale, no magnetism.
+- **Ghost:** a hairline-strong border with ink text.
+- At most one primary and one ghost button per hero or case.
 
-### Chips & Pills
+### Chips and pills
 
-- **Chip:** Hairline-strong border, no fill, ink-muted uppercase mono,
-  fully round. Technology and stack names, everywhere they appear.
-- **Pill — live/Flagship:** Accent-tinted fill and text — the one status
-  pill that carries the accent, because "Flagship" *is* the resolved,
-  notable case.
-- **Pill — learning/done:** Shared neutral fill and ink-quiet text.
-  Distinguished by label only, never colour.
+- **Chip:** a hairline border, 11px mono, ink-muted, 6px radius. Used for stack
+  names. In skill rows, hover brightens the border and text only.
+- **Pill:** a neutral fill (7% ink) with ink-muted text, used for "Flagship",
+  "Technical Internship" and "In development". The label carries the status;
+  colour never does.
 
-### Case Studies (Work)
+### Case studies (Work)
 
-- **Corner:** `22px`.
-- **Background:** A near-invisible `150deg` gradient over the ground.
-- **Behaviour (desktop):** Each of the four projects pins independently
-  while its own pipeline scrubs through the 3D system alongside it
-  (ADR-0017); the pipeline list highlights its current step in place.
-- **Behaviour (mobile / reduced motion):** No pin — a plain vertical stack,
-  pipeline shown as a normal ordered list.
-- **Metrics:** Mono key/value readouts sourced from `PROJECTS[].metrics`.
+- 22px frame; order is meta, title, kind, summary, metrics (with citations
+  where sourced), source note, CTA, pipeline, stack.
+- **Desktop:** each case pins and scrubs its pipeline (ADR-0017). The pin
+  length per step is `STEP_SCREENS = 0.3` of a screen. A "Skip to experience"
+  link sits at the top.
+- **Mobile and reduced motion:** a plain stack.
 
 ### Navigation
 
-- **Style:** Uppercase mono, ink-quiet at rest, ink and an accent dot when
-  active. Fixed, hides on scroll-down past 400px, reveals on scroll-up.
-- **Mobile:** A full-screen overlay menu whose background wipes open via
-  `clip-path` inset, links rising from masked containers.
+- A fixed bar of six sentence-case links in 11px mono. It hides on
+  scroll-down, reappears on scroll-up and on keyboard focus.
+- **Menu (900px and below):** a full-screen overlay that behaves as a modal.
+  Escape closes it, focus moves to the first link, the content behind is
+  `inert`, and focus returns to the burger on close. Footer links are at
+  least 32px tall (44px on touch).
 
-### Signature Components
+### Contextual cursor (ADR-0015)
 
-**The contextual cursor (ADR-0015).** The native cursor is never hidden.
-A small additive dot tracks tightly, scales up and tints toward the accent
-near anything interactive, and carries a short trailing label where one is
-declared via `data-cursor-label` — nothing else. No coordinate readout: the
-reticle-and-HUD it replaced reported a number that drove the previous
-shader's `uMouse` uniform, and that surface no longer exists to report on.
+An additive dot that follows the pointer and carries a short label where
+`data-cursor-label` is set. The native cursor is never hidden.
 
-**The pinned case study.** On desktop each project pins in turn and its
-own pipeline scrubs continuously with scroll — the scene reconfigures
-through that project's specific formations as you scroll, not once per
-project but once per pipeline step.
+### Preloader
 
-**StaticField (ADR-0016).** The reduced-motion fallback: a static SVG using
-the same rows/nodes/links vocabulary and accent as the live system, not an
-empty gradient standing in for it.
+- First visit per session only. About 1.1 s, with a 1.6 s watchdog. The
+  content behind it is `inert`.
+- `branding.md` in the Apple HIG advises against branded launch screens, so
+  keep it short or remove it.
 
-## Do's and Don'ts
+## Motion
 
-### Do:
+- **Entrance:** one per element: `y: 16 → 0`, opacity `0 → 1`, 0.7 s,
+  `out-expo`, played once on enter. Short staggers only.
+- **Hover and focus:** colour and border only, 0.3–0.5 s, `--e-out`
+  (`cubic-bezier(0.16, 1, 0.3, 1)`).
+- **Finite loops only:** the hero cue line drops 3 times, then rests.
+- **Kept on purpose:** the About statement lighting word by word on scroll,
+  and the Work pins scrubbing the 3D.
+- **Removed on purpose:** magnetic buttons, scroll skew, `data-parallax`,
+  section 3D tilt-ins, clip-path wipes, hover lifts and scales, the grain
+  jitter and pulse rings.
+- **Never `gsap.from()`.** Use `fromTo()` or `set()` + `to()` (see README).
+- **Reduced motion** (OS setting or `?motion=reduced`): no WebGL, no Lenis, no
+  entrances. Content is fully visible.
 
-- **Do** keep interface chrome monochrome and let the 3D layer's active
-  fraction and the Flagship pill carry the one saturated colour at rest.
-- **Do** separate with a `1px` hairline at 10% ink before reaching for a
-  border, a box, or a shadow.
-- **Do** drive everything scroll-linked through GSAP on the shared
-  Lenis-fed clock (ADR-0001), and everything state-linked through CSS or
-  React — the two never touch the same property on the same element.
-- **Do** give every element whose visible state is established by
-  JavaScript a hidden starting state in CSS, so it cannot strand itself
-  when reduced motion suppresses the script (ADR-0003).
-- **Do** gate rAF/GSAP/Lenis work to whether it's actually needed — hidden
-  tab, reduced motion, and true idle all mean "don't run this" (ADR-0013,
-  ADR-0016).
+## Do's and don'ts
 
-### Don't:
+### Do
 
-- **Don't** build an ambient, decorative node/link field. A node or link
-  exists because something specific is named (ADR-0011).
-- **Don't** give a second thing on the page a saturated colour. The accent
-  means exactly one thing (ADR-0014).
-- **Don't** use more than one Instrument Serif italic phrase per section.
-- **Don't** set monospace on anything that is not a measurement, identifier,
-  or index.
-- **Don't** measure a scroll driver with `scrollWidth` or `100vh`. Use
-  `offsetHeight`/`offsetWidth` against `document.documentElement`.
-- **Don't** rely on `z-index` to raise an overlay above the nav from inside
-  `.main` — it establishes a stacking context at `z-index: 2`; overlays that
-  must sit above the chrome are portalled to `<body>` (ADR-0005).
-- **Don't** give a pinned element's ancestor a `data-panel`/`data-parallax`
-  transform — `position: fixed` then resolves against that transform
-  instead of the viewport, and the pin breaks (ADR-0006, ADR-0017).
+- **Do** cite a claim when evidence exists, and only then.
+- **Do** keep the chrome monochrome and let the citation marks carry the
+  colour.
+- **Do** use sentence case, weight 400–500, upright type.
+- **Do** keep information labels at 12px or larger and body text at 16px or
+  larger.
+- **Do** separate with a hairline before a box or a shadow.
+- **Do** give JS-revealed elements a safe visible state when reduced motion
+  skips the script (ADR-0003).
+- **Do** write per-frame 3D uniforms to `mat.current.uniforms`.
+
+### Don't
+
+- **Don't** add accent colour to chrome (pills, bullets, bars, hover rules).
+- **Don't** add glows, gradients on text, grain, parallax, magnetism, hover
+  lifts, scale-on-hover or looping decoration.
+- **Don't** use italics, uppercase tracked labels or weights of 700 and above.
+- **Don't** number things that aren't a sequence; numerals mean citations.
+- **Don't** set mono on anything that isn't data.
+- **Don't** build an ambient node and link field (ADR-0011).
+- **Don't** measure scroll geometry with `scrollWidth` or `100vh`; use
+  `offsetHeight` and `documentElement.clientHeight` (ADR-0007).
+- **Don't** put `data-panel` or a transform on an ancestor of a pinned Work
+  case (ADR-0006, ADR-0017).
 - **Don't** hide the native cursor.
