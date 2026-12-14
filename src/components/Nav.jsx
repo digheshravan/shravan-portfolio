@@ -3,7 +3,6 @@ import { gsap, ScrollTrigger } from '../lib/gsap'
 import { NAV, PROFILE } from '../data/content'
 import { prefersReducedMotion } from '../lib/motionState'
 import { scrollToSection, getLenis } from '../hooks/useSmoothScroll'
-import { Magnetic } from './Magnetic'
 
 export function Nav({ ready }) {
   const root = useRef(null)
@@ -104,7 +103,6 @@ export function Nav({ ready }) {
     if (wasOpen.current) {
       wasOpen.current = false
       const a = document.activeElement
-      // Queried rather than ref'd: <Magnetic> clones the button with its own ref.
       if (!a || a === document.body || a.closest('.menu')) {
         document.querySelector('.nav__burger')?.focus()
       }
@@ -148,7 +146,6 @@ export function Nav({ ready }) {
         </nav>
 
         <div className="nav__item nav__aside">
-          <Magnetic strength={0.25}>
             <button
               className={`nav__burger ${open ? 'is-open' : ''}`}
               onClick={() => setOpen((v) => !v)}
@@ -156,12 +153,11 @@ export function Nav({ ready }) {
               aria-controls="site-menu"
               aria-label={open ? 'Close menu' : 'Open menu'}
             >
-              <span data-magnetic-inner>
+              <span>
                 <i />
                 <i />
               </span>
             </button>
-          </Magnetic>
         </div>
       </header>
 

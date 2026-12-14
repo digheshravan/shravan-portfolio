@@ -4,6 +4,7 @@ import { prefersReducedMotion } from '../lib/motionState'
 import { EXPERIENCE, EDUCATION, RECOGNITION } from '../data/content'
 import { SectionHead } from '../components/SectionHead'
 import { Reveal } from '../components/Reveal'
+import { Cite, Note } from '../components/Cite'
 
 /**
  * Applied engineering, not a generic timeline. The internship leads — a
@@ -25,11 +26,11 @@ export function Experience() {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         '.xp',
-        { y: 48, opacity: 0 },
+        { y: 16, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          duration: 1.2,
+          duration: 0.7,
           ease: 'out-expo',
           scrollTrigger: { trigger: '.xpList', start: 'top 84%', once: true },
         }
@@ -37,7 +38,7 @@ export function Experience() {
 
       gsap.fromTo(
         '.support__row',
-        { y: 26, opacity: 0 },
+        { y: 16, opacity: 0 },
         {
           y: 0,
           opacity: 1,
@@ -55,9 +56,8 @@ export function Experience() {
   return (
     <section className="section journey" id="journey" ref={root} data-panel>
       <SectionHead
-        index="04"
         title="Where the work got real"
-        note="A technical internship, applied — the education that led to it follows underneath."
+        note="A technical internship first, then the education that led to it"
       />
 
       <div className="xpList">
@@ -89,7 +89,15 @@ export function Experience() {
 
               {job.judgment && (
                 <blockquote className="xp__judgment">
-                  <p>{job.judgment}</p>
+                  <p>
+                    {job.judgment}
+                    {job.judgmentCite && <Cite n={1} />}
+                  </p>
+                  {job.judgmentCite && (
+                    <p className="notes xp__judgmentNote">
+                      <Note n={1} {...job.judgmentCite} />
+                    </p>
+                  )}
                 </blockquote>
               )}
 
@@ -133,7 +141,7 @@ export function Experience() {
         </div>
       </div>
 
-      <div className="pathFooter">
+      <div className="pathFooter" id="education">
         <span className="mono">Education</span>
         <p>
           {EDUCATION.map((item, i) => (

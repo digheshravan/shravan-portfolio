@@ -10,8 +10,7 @@ export const PROFILE = {
   first: 'Shravan',
   last: 'Dige',
   role: 'Software & AI Engineer',
-  tagline:
-    'I build AI-powered software — RAG pipelines, LLM tooling and full-stack products — from the data layer up to the interface.',
+  tagline: 'I build software that reads and reasons over real documents',
   degree: 'MBA Tech — Computer Engineering',
   school: 'NMIMS Mumbai',
   cohort: 'Class of 2028',
@@ -27,9 +26,18 @@ export const PROFILE = {
     "I'm an MBA Tech student at NMIMS Mumbai, pairing Computer Engineering with a management stream in Business, IT & Analytics. I started with a diploma before the degree, so the keyboard came before the theory. The pattern across what I've built since — a RAG assistant shipped professionally at a startup, a document-intelligence platform, and now an LLM pipeline reading IPO filings the way an analyst would — is software that reads and reasons over real documents. That intersection, engineering meeting generative AI meeting the data and finance literacy the management stream teaches, is where I'm taking the work next.",
 }
 
+// The hero's three claims, each cited to the work that backs it — the
+// site's signature: a claim only gets a citation mark when there is evidence
+// on this page to point at. Notes name real projects only.
+export const HERO_CLAIMS = [
+  { text: 'RAG pipelines', note: 'PetPal AI at Tyrannix · DocMind', href: '#journey' },
+  { text: 'LLM tooling', note: 'IPO Prospectus Risk Decoder, in development', href: '#work' },
+  { text: 'full-stack products', note: 'MediSlot · Car Rental Management System', href: '#work' },
+]
+
 export const STATS = [
-  { value: '04', label: 'Products built' },
-  { value: '04', label: 'Domains in play' },
+  { value: '4', label: 'Products built' },
+  { value: '4', label: 'Domains in play' },
   { value: 'SIH', label: "'25 college round" },
   { value: '2028', label: 'MBA Tech, NMIMS' },
 ]
@@ -59,21 +67,25 @@ export const DOMAINS = [
     id: '01',
     title: 'Engineering',
     body: "Full-stack builds across web, mobile and this site's own WebGL layer — chosen per problem, not per habit.",
+    cite: { note: 'MediSlot and the Car Rental Management System, in Projects', href: '#work' },
   },
   {
     id: '02',
     title: 'AI',
     body: 'RAG systems shipped professionally and self-directed — PetPal AI at Tyrannix, DocMind, and the IPO Prospectus Risk Decoder.',
+    cite: { note: 'PetPal AI, in Experience', href: '#journey' },
   },
   {
     id: '03',
     title: 'Data',
     body: "SQL, analysis and Bloomberg's market-data coursework — the measurement layer behind every product decision.",
+    cite: { note: 'Bloomberg certifications, in Recognition', href: '#recognition' },
   },
   {
     id: '04',
     title: 'Management',
     body: "MBA Tech's Business, IT & Analytics stream, sitting in the same semesters as data structures — a feature gets asked what it costs and who it's for.",
+    cite: { note: 'MBA Tech, Computer Engineering, in Education', href: '#education' },
   },
 ]
 
@@ -86,24 +98,28 @@ export const SKILLS = [
     group: 'Software',
     blurb: 'The languages and frameworks every shipped product is built from.',
     items: ['Java', 'Python', 'React', 'Angular', 'Flutter / Dart', 'Spring Boot'],
+    shown: { note: 'Used in DocMind, MediSlot and the Car Rental Management System', href: '#work' },
   },
   {
     id: '02',
     group: 'Intelligence',
     blurb: 'Models wired into products, with retrieval and failure modes designed for.',
     items: ['Artificial Intelligence & ML', 'Generative AI & RAG', 'LLM applications', 'Document intelligence'],
+    shown: { note: 'Used in PetPal AI at Tyrannix', href: '#journey' },
   },
   {
     id: '03',
     group: 'Data',
     blurb: 'The management-stream half of the degree — measurement, not just code.',
     items: ['SQL', 'Data Analysis & Visualization', 'Bloomberg Market Concepts', 'Financial data'],
+    shown: { note: 'Certified through Bloomberg, in Recognition', href: '#recognition' },
   },
   {
     id: '04',
     group: 'Engineering practice',
     blurb: 'How the work actually gets built and shipped.',
     items: ['Git & GitHub', 'REST API Development'],
+    shown: { note: 'Every repository is public on GitHub', href: 'https://github.com/digheshravan' },
   },
 ]
 
@@ -132,10 +148,12 @@ export const PROJECTS = [
     stack: ['FastAPI', 'React', 'Groq · Llama 3.3', 'ChromaDB', 'RAG', 'Python'],
     repo: 'https://github.com/digheshravan/DocMind',
     metrics: [
-      { k: 'Inference', v: '<2s avg' },
+      { k: 'Inference', v: '<2s avg', cite: true },
       { k: 'Modules', v: 'Legal · Research' },
-      { k: 'Papers', v: 'Up to 15' },
+      { k: 'Papers', v: 'Up to 15', cite: true },
     ],
+    // The figures marked `cite` above are stated in the repository README.
+    source: { note: 'Figures as stated in the DocMind README', href: 'https://github.com/digheshravan/DocMind#readme' },
   },
   {
     // No public repository yet — CV-sourced only. Wording stays general and
@@ -242,6 +260,7 @@ export const EXPERIENCE = [
     // not reaching for a vector database because it was available.
     judgment:
       'Chose keyword retrieval on Firestore, ranked by relevance and species match, over introducing a vector database — the accuracy at this corpus size did not justify the extra infrastructure.',
+    judgmentCite: { note: 'Compare DocMind, which does use a ChromaDB vector store', href: '#work' },
     highlights: [
       'Shipped a retrieval-augmented generation pipeline over Google Gemini 2.5 Flash, grounding every answer in 50+ authored articles and citing its sources',
       'Modelled nine Firestore collections behind per-domain repository classes, keeping data access out of the presentation layer',

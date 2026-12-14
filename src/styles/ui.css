@@ -59,15 +59,14 @@ button,
 .cursor__label {
   display: inline-block;
   padding: 0.32em 0.65em;
-  border-radius: 100px;
+  border-radius: 6px;
   border: 1px solid var(--line-2);
   background: rgba(8, 8, 10, 0.78);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   font-family: var(--f-mono);
   font-size: var(--t-micro);
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
   color: var(--accent-ink);
   white-space: nowrap;
 }
@@ -139,7 +138,7 @@ button,
      the body font at its own natural proportions instead. */
   font-family: var(--f-body);
   font-size: clamp(3.5rem, 13vw, 11rem);
-  font-weight: 800;
+  font-weight: 500;
   line-height: 0.8;
   letter-spacing: -0.05em;
   font-variant-numeric: tabular-nums;
@@ -197,7 +196,7 @@ button,
   border: 1px solid var(--line-2);
   border-radius: 50%;
   font-family: var(--f-display);
-  font-weight: 800;
+  font-weight: 600;
   font-size: 0.72rem;
   letter-spacing: 0.02em;
   transition: background 0.5s var(--e-out), color 0.5s var(--e-out);
@@ -214,15 +213,13 @@ button,
   font-size: 0.82rem;
   font-weight: 500;
   line-height: 1.2;
-  letter-spacing: -0.01em;
 }
 
 .nav__brandText em {
   font-style: normal;
   font-family: var(--f-mono);
   font-size: var(--t-micro);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
   color: var(--fg-3);
 }
 
@@ -237,8 +234,7 @@ button,
   gap: 0.5em;
   font-family: var(--f-mono);
   font-size: var(--t-micro);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
   color: var(--fg-3);
   overflow: hidden;
   padding: 0.2em 0;
@@ -249,7 +245,7 @@ button,
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--fg);
   opacity: 0;
   transform: scale(0.4);
   transition: opacity 0.4s var(--e-out), transform 0.4s var(--e-out);
@@ -367,7 +363,7 @@ html.menu-open .nav {
   padding: 0.12em 0;
   font-family: var(--f-display);
   font-size: clamp(2.4rem, 9vw, 6rem);
-  font-weight: 700;
+  font-weight: 500;
   /* Fraunces has no wdth axis; the old 'wdth' 88 nudge becomes tracking. */
   letter-spacing: -0.05em;
   line-height: 1.02;
@@ -391,12 +387,17 @@ html.menu-open .nav {
 .menu__foot {
   display: flex;
   flex-wrap: wrap;
-  gap: 1.4rem;
+  gap: 0 1.4rem;
   font-family: var(--f-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
   color: var(--fg-3);
+}
+
+.menu__foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
 }
 
 .menu__foot a:hover {
@@ -421,11 +422,10 @@ html.menu-open .nav {
   position: relative;
   display: inline-flex;
   align-items: center;
-  border-radius: 100px;
+  border-radius: 6px;
   padding: 0.95em 1.6em;
   font-size: 0.86rem;
   font-weight: 500;
-  letter-spacing: -0.01em;
   white-space: nowrap;
   overflow: hidden;
   will-change: transform;
@@ -453,10 +453,12 @@ html.menu-open .nav {
 
 .btn--primary::before {
   background: var(--fg);
+  transition: background-color 0.3s var(--e-out);
 }
 
+/* A surface step, not a grow: the fill dims a shade on hover. */
 .btn--primary:hover::before {
-  transform: scale(1.06);
+  background: #d9d5cd;
 }
 
 .btn--ghost {
@@ -483,11 +485,10 @@ html.menu-open .nav {
   align-items: center;
   padding: 0.42em 0.85em;
   border: 1px solid var(--line-2);
-  border-radius: 100px;
+  border-radius: 6px;
   font-family: var(--f-mono);
   font-size: var(--t-micro);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
   color: var(--fg-2);
   transition: border-color 0.4s var(--e-out), color 0.4s var(--e-out);
 }
@@ -499,17 +500,16 @@ html.menu-open .nav {
 
 .pill {
   padding: 0.3em 0.7em;
-  border-radius: 100px;
+  border-radius: 6px;
   font-family: var(--f-mono);
   font-size: var(--t-micro);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
   white-space: nowrap;
 }
 
 .pill--live {
-  background: rgba(224, 71, 44, 0.12);
-  color: var(--accent-ink);
+  background: rgba(242, 239, 233, 0.07);
+  color: var(--fg-2);
 }
 
 .pill--done {
@@ -534,30 +534,11 @@ html.menu-open .nav {
   max-width: 46ch;
 }
 
-.sectionHead__meta {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  margin-bottom: 1.6rem;
-}
-
-.sectionHead__index {
-  color: var(--fg);
-  flex: 0 0 auto;
-}
-
-/* Reads as the index's own trailing stroke rather than a separator between two
-   labels, now that there is only one thing on this line to separate from. */
-.sectionHead__rule {
-  flex: 1;
-  max-width: 160px;
-  height: 1px;
-  background: var(--line-2);
-}
-
 .sectionHead__title {
-  font-size: clamp(2.2rem, 6.2vw, 5rem);
-  font-weight: 700;
+  /* Capped by the viewport too, so the longest word ("Management") still fits
+     a phone when the reader has doubled their text size. */
+  font-size: min(clamp(2.2rem, 6.2vw, 5rem), 12.5vw);
+  font-weight: 500;
   /* Fraunces has no wdth axis; the old 'wdth' 90 nudge becomes tracking. */
   letter-spacing: -0.055em;
   line-height: 0.98;
@@ -592,7 +573,7 @@ html.menu-open .nav {
   width: 100%;
   transform: scaleX(0);
   transform-origin: left center;
-  background: var(--accent);
+  background: var(--fg-3);
   will-change: transform;
 }
 
@@ -627,8 +608,7 @@ html.menu-open .nav {
 .rail__label {
   font-family: var(--f-mono);
   font-size: var(--t-micro);
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
   color: var(--fg-3);
   opacity: 0;
   transform: translateX(8px);

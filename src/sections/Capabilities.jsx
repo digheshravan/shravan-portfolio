@@ -3,6 +3,7 @@ import { gsap } from '../lib/gsap'
 import { prefersReducedMotion } from '../lib/motionState'
 import { SKILLS } from '../data/content'
 import { SectionHead } from '../components/SectionHead'
+import { Cite, Note } from '../components/Cite'
 
 export function Capabilities() {
   const root = useRef(null)
@@ -14,18 +15,15 @@ export function Capabilities() {
 
     const ctx = gsap.context(() => {
       // Each row is triggered on its own rather than as one batch, so the list
-      // unrolls at the reader's pace — the row you're arriving at is the row
-      // that moves. A clip wipe reads as the rule below it drawing the content
-      // upward, which a plain fade doesn't.
+      // unrolls at the reader's pace: a short fade and rise, nothing more.
       gsap.utils.toArray('.skillRow').forEach((row) => {
         gsap.fromTo(
           row,
-          { clipPath: 'inset(0% 0% 100% 0%)', y: 46, opacity: 0 },
+          { y: 16, opacity: 0 },
           {
-            clipPath: 'inset(0% 0% 0% 0%)',
             y: 0,
             opacity: 1,
-            duration: 1.25,
+            duration: 0.7,
             ease: 'out-expo',
             scrollTrigger: { trigger: row, start: 'top 88%', once: true },
           }
@@ -39,19 +37,20 @@ export function Capabilities() {
   return (
     <section className="section skills" id="skills" ref={root} data-panel>
       <SectionHead
-        index="02"
         title="What I build with"
-        note="Grouped by what I can be handed, not by what I have read about."
+        note="Grouped by what I can be handed, not by what I have read about"
       />
 
       {/* No hover state in React: the dimming of unhovered rows is done in CSS
           with :has(), which keeps the whole list a pure render. */}
       <div className="skills__list">
-        {SKILLS.map((group) => (
+        {SKILLS.map((group, g) => (
           <article className="skillRow" key={group.id}>
             <div className="skillRow__head">
-              <span className="skillRow__index mono">{group.id}</span>
-              <h3 className="skillRow__title">{group.group}</h3>
+              <h3 className="skillRow__title">
+                {group.group}
+                {group.shown && <Cite n={g + 1} />}
+              </h3>
             </div>
 
             <div className="skillRow__meta">
@@ -65,11 +64,13 @@ export function Capabilities() {
                   </li>
                 ))}
               </ul>
-            </div>
 
-            <span className="skillRow__count mono" aria-hidden="true">
-              {String(group.items.length).padStart(2, '0')}
-            </span>
+              {group.shown && (
+                <p className="notes skillRow__shown">
+                  <Note n={g + 1} claim={group.group} {...group.shown} />
+                </p>
+              )}
+            </div>
 
             <span className="skillRow__rule" aria-hidden="true">
               <i />

@@ -90,7 +90,9 @@ const vert = /* glsl */ `
       // in the fragment shader below; this is just where they sit.
       if (i > 5.5) return p;
       vec2 h = hash21(i * 7.3 + 11.0);
-      p.pos = vec3(-1.6 + i * 0.95, 0.9 - i * 0.5, -2.6 - i * 1.3);
+      // Starts right of centre and steps further right and down, so the
+      // name (upper left) sits on empty space instead of over the panes.
+      p.pos = vec3(1.8 + i * 0.75, 0.1 - i * 0.45, -2.6 - i * 1.3);
       p.pos.x += sin(t * 0.035 + i * 1.9) * 0.18;
       p.pos.y += cos(t * 0.03 + i * 1.4) * 0.14;
       p.rot = (h.x - 0.5) * 0.22 + i * 0.03;

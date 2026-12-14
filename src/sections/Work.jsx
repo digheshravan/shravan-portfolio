@@ -5,12 +5,12 @@ import { PROJECTS, PROFILE } from '../data/content'
 import { PROJECT_SCENES } from '../data/scenes'
 import { beginCase, scrubCase, animateToBeat } from '../lib/sceneState'
 import { SectionHead } from '../components/SectionHead'
-import { Magnetic } from '../components/Magnetic'
 import { scrollToSection } from '../hooks/useSmoothScroll'
+import { Cite, Note } from '../components/Cite'
 
 // Pinned scroll per pipeline step, as a fraction of the viewport. Was 1.0,
 // which made Work 73% of the whole page's scroll length.
-const STEP_SCREENS = 0.4
+const STEP_SCREENS = 0.3
 
 /**
  * Four pinned case studies, one ScrollTrigger per project. Each pin holds
@@ -44,11 +44,11 @@ export function Work() {
         gsap.utils.toArray('.case', stage.current).forEach((caseEl) => {
           gsap.fromTo(
             caseEl,
-            { y: 56, opacity: 0 },
+            { y: 16, opacity: 0 },
             {
               y: 0,
               opacity: 1,
-              duration: 1.1,
+              duration: 0.7,
               ease: 'out-expo',
               scrollTrigger: { trigger: caseEl, start: 'top 86%', once: true },
             }
@@ -172,9 +172,8 @@ export function Work() {
   return (
     <section className="section work" id="work" ref={root}>
       <SectionHead
-        index="03"
         title="Four systems, one still in the lab"
-        note="Scroll to run each pipeline — the scene reconfigures as it goes."
+        note="Each project’s pipeline plays out as you scroll"
       />
 
       {/* The pins below are long by design; a reader after the CV shouldn't
@@ -218,14 +217,22 @@ export function Work() {
                 {project.metrics.map((m) => (
                   <div key={m.k}>
                     <em className="mono">{m.k}</em>
-                    <b>{m.v}</b>
+                    <b>
+                      {m.v}
+                      {m.cite && <Cite n={1} />}
+                    </b>
                   </div>
                 ))}
               </div>
 
+              {project.source && (
+                <p className="notes case__source">
+                  <Note n={1} {...project.source} />
+                </p>
+              )}
+
               <div className="case__foot">
                 {project.repo ? (
-                  <Magnetic strength={0.25}>
                     <a
                       className="btn btn--primary"
                       href={project.repo}
@@ -233,7 +240,7 @@ export function Work() {
                       rel="noreferrer"
                       data-cursor-label="GitHub"
                     >
-                      <span data-magnetic-inner>
+                      <span>
                         View the code
                         <span className="sr-only"> (opens in new tab)</span>
                         <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
@@ -248,7 +255,6 @@ export function Work() {
                         </svg>
                       </span>
                     </a>
-                  </Magnetic>
                 ) : (
                   // The "In development" pill already states the status; this
                   // only explains why there is no button.
@@ -284,7 +290,6 @@ export function Work() {
             Attendance trackers, course work and whatever I'm building this week — the
             repositories are all public.
           </p>
-          <Magnetic strength={0.35}>
             <a
               className="btn btn--primary"
               href={PROFILE.github}
@@ -292,7 +297,7 @@ export function Work() {
               rel="noreferrer"
               data-cursor-label="GitHub"
             >
-              <span data-magnetic-inner>
+              <span>
                 Browse the code
                 <span className="sr-only"> (opens in new tab)</span>
                 <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
@@ -307,7 +312,6 @@ export function Work() {
                 </svg>
               </span>
             </a>
-          </Magnetic>
         </div>
       </div>
     </section>

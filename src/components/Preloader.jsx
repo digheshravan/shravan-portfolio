@@ -80,7 +80,7 @@ export function Preloader({ onComplete }) {
 
     // setTimeout keeps running when rAF does not, which is exactly why the
     // escape hatch uses it rather than another animation callback.
-    const watchdog = setTimeout(finish, skip ? 200 : 3000)
+    const watchdog = setTimeout(finish, skip ? 200 : 1600)
 
     // Coming back to a throttled tab: don't make them wait out the watchdog.
     const onVisible = () => {
@@ -100,7 +100,7 @@ export function Preloader({ onComplete }) {
 
       tl.to(counterObj, {
         v: 100,
-        duration: 0.8,
+        duration: 0.45,
         ease: 'in-out-quint',
         onUpdate: () => setCount(Math.round(counterObj.v)),
       })
@@ -113,24 +113,24 @@ export function Preloader({ onComplete }) {
         .to(
           '.preloader__word',
           { yPercent: -110, opacity: 0, duration: 0.22, stagger: 0.09, ease: 'power3.in' },
-          0.14
+          0.1
         )
         .to(
           '.preloader__meta, .preloader__counter',
-          { yPercent: -120, opacity: 0, duration: 0.4, stagger: 0.04 },
-          0.78
+          { yPercent: -120, opacity: 0, duration: 0.3, stagger: 0.04 },
+          0.42
         )
-        .call(reveal, [], 0.85)
+        .call(reveal, [], 0.5)
         .to(
           '.preloader__col',
           {
             scaleY: 0,
             transformOrigin: 'top center',
-            duration: 0.75,
-            stagger: { each: 0.04, from: 'start' },
+            duration: 0.5,
+            stagger: { each: 0.03, from: 'start' },
             ease: 'in-out-quint',
           },
-          0.85
+          0.5
         )
         .set(el, { display: 'none' })
     }, el)

@@ -2,7 +2,6 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { gsap } from '../lib/gsap'
 import { prefersReducedMotion } from '../lib/motionState'
 import { PROFILE } from '../data/content'
-import { Magnetic } from '../components/Magnetic'
 import { Reveal } from '../components/Reveal'
 
 const LINKS = [
@@ -28,31 +27,21 @@ export function Contact() {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         '.contact__row',
-        { y: 40, opacity: 0 },
+        { y: 16, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          duration: 1.1,
+          duration: 0.7,
           stagger: 0.08,
           ease: 'out-expo',
           scrollTrigger: { trigger: '.contact__links', start: 'top 86%', once: true },
         }
       )
 
-      // The huge outline word slides across as the footer arrives.
-      gsap.fromTo(
-        '.contact__ghost',
-        { xPercent: 6 },
-        {
-          xPercent: -14,
-          ease: 'none',
-          scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom bottom', scrub: 1 },
-        }
-      )
 
       gsap.fromTo(
         '.footer__col',
-        { y: 30, opacity: 0 },
+        { y: 16, opacity: 0 },
         {
           y: 0,
           opacity: 1,
@@ -81,34 +70,28 @@ export function Contact() {
 
   return (
     <section className="section contact" id="contact" ref={root} data-panel>
-      <span className="contact__ghost" aria-hidden="true">
-        LET'S BUILD
-      </span>
-
       <div className="contact__inner">
         <p className="contact__kicker mono">
-          <i className="dot" /> Available for internships & freelance — 2026
+          <i className="dot" /> Available for internships and freelance work in 2026
         </p>
 
         <h2 className="contact__title">
           <Reveal mode="word" stagger={0.06}>
-            Have something worth building?
+            Have a role or a project in mind? Write to me
           </Reveal>
         </h2>
 
         <div className="contact__cta">
-          <Magnetic strength={0.42} radius={130}>
             <a
               className="contact__mail"
               href={`mailto:${PROFILE.email}`}
               data-cursor-label="Email"
             >
-              <span data-magnetic-inner>
+              <span>
                 {PROFILE.email}
                 <i className="contact__mailLine" />
               </span>
             </a>
-          </Magnetic>
 
           <button className="contact__copy" onClick={copyEmail} data-cursor>
             {copyState === 'copied' ? 'Copied' : copyState === 'failed' ? 'Copy blocked' : 'Copy address'}

@@ -4,6 +4,7 @@ import { prefersReducedMotion } from '../lib/motionState'
 import { PROFILE, STATS, DOMAINS } from '../data/content'
 import { Reveal } from '../components/Reveal'
 import { SectionHead } from '../components/SectionHead'
+import { Cite, Notes } from '../components/Cite'
 
 /**
  * The section that carries the site's whole thesis: Computer Engineering ×
@@ -47,11 +48,11 @@ export function Intersection() {
       // content at opacity 0. Naming both ends makes the tween self-describing.
       gsap.fromTo(
         '.about__stat',
-        { y: 44, opacity: 0 },
+        { y: 16, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          duration: 1.2,
+          duration: 0.7,
           stagger: 0.09,
           ease: 'out-expo',
           scrollTrigger: { trigger: '.about__stats', start: 'top 85%', once: true },
@@ -60,11 +61,11 @@ export function Intersection() {
 
       gsap.fromTo(
         '.about__card',
-        { y: 60, opacity: 0 },
+        { y: 16, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          duration: 1.3,
+          duration: 0.7,
           stagger: 0.1,
           ease: 'out-expo',
           scrollTrigger: { trigger: '.about__cards', start: 'top 84%', once: true },
@@ -79,7 +80,7 @@ export function Intersection() {
 
   return (
     <section className="section about" id="about" ref={root} data-panel>
-      <SectionHead index="01" title="Engineering × AI × Data × Management" />
+      <SectionHead title="Engineering × AI × Data × Management" />
 
       <div className="about__statement">
         <p className="about__text">
@@ -101,15 +102,22 @@ export function Intersection() {
       </div>
 
       <div className="about__cards">
-        {DOMAINS.map((d) => (
+        {DOMAINS.map((d, i) => (
           <article className="about__card" key={d.id}>
             <h3>
               <Reveal>{d.title}</Reveal>
+              <Cite n={i + 1} />
             </h3>
             <p>{d.body}</p>
           </article>
         ))}
       </div>
+
+      <Notes
+        className="about__notes"
+        label="Where each domain is shown"
+        items={DOMAINS.map((d) => ({ claim: d.title, ...d.cite }))}
+      />
     </section>
   )
 }

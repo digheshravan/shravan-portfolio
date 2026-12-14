@@ -3,6 +3,8 @@
    ========================================================================== */
 
 :root {
+  color-scheme: dark;
+
   /* Surface */
   --bg: #08080a;
   --bg-soft: #0d0d12;
@@ -193,9 +195,15 @@ ol {
   font-family: var(--f-mono);
   font-size: clamp(var(--t-micro), 0.72vw, 0.75rem);
   font-weight: 400;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
   color: var(--fg-3);
+}
+
+/* No italic anywhere: emphasis comes from color or size, and <em>/<i> are
+   used here as styling hooks, not for slant. */
+em,
+i {
+  font-style: normal;
 }
 
 h1,
@@ -203,10 +211,70 @@ h2,
 h3,
 h4 {
   font-family: var(--f-display);
-  font-weight: 700;
+  font-weight: 500;
   line-height: 0.95;
   letter-spacing: -0.03em;
   text-wrap: balance;
+}
+
+/* The site's signature: a citation mark. A claim gets one only when this
+   page has the evidence to point at, and the mark always resolves to a note.
+   Mono figures in the accent ink — the single place the accent sits in type. */
+.cite {
+  font-family: var(--f-mono);
+  font-size: var(--t-micro);
+  font-weight: 500;
+  line-height: 0;
+  color: var(--accent-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+sup.cite {
+  margin-left: 0.15em;
+  vertical-align: super;
+}
+
+/* The notes a citation mark resolves to: quiet, one line each, each a link
+   to the evidence. Used as an <ol> of several notes or a <p> holding one. */
+.notes {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--fg-3);
+}
+
+.notes li,
+p.notes {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+}
+
+.notes a {
+  color: var(--fg-2);
+  text-decoration: underline;
+  text-decoration-color: var(--line-2);
+  text-underline-offset: 3px;
+  transition: color 0.3s var(--e-out), text-decoration-color 0.3s var(--e-out);
+}
+
+.notes a:hover {
+  color: var(--fg);
+  text-decoration-color: var(--fg-3);
+}
+
+/* Touch: the note links grow to a comfortable target without moving the type. */
+@media (pointer: coarse) {
+  .notes {
+    gap: 0;
+  }
+
+  .notes a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+  }
 }
 
 .sr-only {
@@ -226,25 +294,10 @@ h4 {
   height: 6px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 0 0 rgba(224, 71, 44, 0.55);
-  /* A few beats to draw the eye, then still — endless motion beside text is
-     what WCAG 2.2.2 asks a page to let people stop. */
-  animation: pulse 2.6s var(--e-out) 3;
   margin-right: 0.55em;
   vertical-align: middle;
 }
 
-@keyframes pulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(224, 71, 44, 0.5);
-  }
-  70% {
-    box-shadow: 0 0 0 9px rgba(224, 71, 44, 0);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(224, 71, 44, 0);
-  }
-}
 
 
 /* --------------------------------------------------------------------------
@@ -300,7 +353,7 @@ h4 {
 }
 
 .scene--static {
-  background: radial-gradient(60% 50% at 60% 35%, rgba(224, 71, 44, 0.14), transparent 72%);
+  background: none;
 }
 
 /* StaticField — the reduced-motion system image (ADR-0015). Purely static:
@@ -331,8 +384,8 @@ h4 {
 
 .staticField__link {
   stroke: var(--accent);
-  stroke-width: 0.18;
-  opacity: 0.4;
+  stroke-width: 0.12;
+  opacity: 0.3;
 }
 
 .staticField__node {
@@ -342,9 +395,10 @@ h4 {
 }
 
 .staticField__node--accent {
-  fill: var(--accent);
-  stroke: none;
-  opacity: 0.85;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 0.18;
+  opacity: 0.7;
 }
 
 /* Vignette + a faint scan wash to bed the canvas into the page. */
@@ -358,24 +412,6 @@ h4 {
     linear-gradient(180deg, rgba(8, 8, 10, 0.88) 0%, transparent 24%, transparent 76%, rgba(8, 8, 10, 0.94) 100%);
 }
 
-.grain {
-  position: fixed;
-  inset: -50%;
-  width: 200%;
-  height: 200%;
-  z-index: var(--z-grain);
-  pointer-events: none;
-  opacity: 0.13;
-  mix-blend-mode: overlay;
-  /* Static on purpose. It used to jitter forever (0.9s steps), which read as
-     texture no better than this does while repainting a layer twice the size
-     of the viewport and running beside the text with no way to stop it. */
-}
-
-.grain svg {
-  width: 100%;
-  height: 100%;
-}
 
 /* --------------------------------------------------------------------------
    Accessibility

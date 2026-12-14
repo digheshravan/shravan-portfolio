@@ -3,13 +3,12 @@ import { ScrollTrigger } from './lib/gsap'
 import { prefersReducedMotion } from './lib/motionState'
 import { useSmoothScroll } from './hooks/useSmoothScroll'
 import { useQualityTier, usePointerTracking } from './hooks/useEnvironment'
-import { useScrollChoreography } from './hooks/useScrollChoreography'
 import { useSceneChoreography } from './hooks/useSceneChoreography'
 
 import { Preloader } from './components/Preloader'
 import { Cursor } from './components/Cursor'
 import { Nav } from './components/Nav'
-import { Grain, ScrollProgress, SectionRail, Atmosphere } from './components/Overlays'
+import { ScrollProgress, SectionRail, Atmosphere } from './components/Overlays'
 import { StaticField } from './components/StaticField'
 
 // three + r3f is a large bundle. The preloader runs for several seconds
@@ -40,8 +39,6 @@ export default function App() {
 
   usePointerTracking()
   useSmoothScroll(!reduced)
-  // Runs after the sections exist, so it can scan for [data-skew]/[data-parallax].
-  useScrollChoreography(ready && !reduced)
   useSceneChoreography(ready)
 
   const onLoaderDone = useCallback(() => {
@@ -78,7 +75,6 @@ export default function App() {
         <Scene tier={tier} ready={ready} />
       </Suspense>
       <Atmosphere />
-      <Grain />
       <Cursor />
       <ScrollProgress />
 

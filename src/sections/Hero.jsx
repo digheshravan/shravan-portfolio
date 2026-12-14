@@ -1,9 +1,9 @@
 import { useLayoutEffect, useRef } from 'react'
 import { gsap } from '../lib/gsap'
 import { prefersReducedMotion } from '../lib/motionState'
-import { PROFILE } from '../data/content'
-import { Magnetic } from '../components/Magnetic'
+import { PROFILE, HERO_CLAIMS } from '../data/content'
 import { scrollToSection } from '../hooks/useSmoothScroll'
+import { Cite, Notes } from '../components/Cite'
 
 export function Hero({ ready }) {
   const root = useRef(null)
@@ -16,90 +16,45 @@ export function Hero({ ready }) {
     const reduced = prefersReducedMotion()
 
     const ctx = gsap.context(() => {
-      const targets =
-        '.hero__eyebrow > *, .hero__glyph, .hero__rule, .hero__subtitle, .hero__aside > *, .hero__cue'
+      const targets = '.hero__eyebrow, .hero__glyph, .hero__rule, .hero__subtitle, .hero__aside > *, .hero__cue'
 
       if (reduced) {
         gsap.set(targets, { clearProps: 'all' })
         return
       }
 
-      // Explicit set() + to() rather than from(): a from() records the element's
-      // current state as its destination, and anything that invalidates the
-      // tween mid-flight (a ScrollTrigger.refresh landing in the same frame)
-      // can promote the start pose into the end pose and freeze the type
-      // off-screen. Stating both ends outright removes that whole class of bug.
-      gsap.set('.hero__eyebrow > *', { yPercent: 120, opacity: 0 })
-      gsap.set('.hero__glyph', { yPercent: 118, rotate: 6 })
+      // One entrance, about a second: the name rises out of its masks, the
+      // rest fades up a few pixels. Explicit set() + to() rather than from():
+      // a from() records the current state as its destination, and a
+      // ScrollTrigger.refresh landing mid-tween can freeze the type off-screen.
+      gsap.set('.hero__glyph', { yPercent: 110 })
       gsap.set('.hero__rule', { scaleX: 0, transformOrigin: 'left center' })
-      gsap.set('.hero__subtitle', { y: 16, opacity: 0 })
-      gsap.set('.hero__aside > *', { y: 34, opacity: 0 })
-      gsap.set('.hero__cue', { y: 20, opacity: 0 })
+      gsap.set('.hero__eyebrow, .hero__subtitle, .hero__aside > *, .hero__cue', { y: 12, opacity: 0 })
 
-      // Absolute positions, about a second end to end: the lede and the
-      // two buttons are what a visitor came for, so they land early and in
-      // parallel with the name rather than queued behind it.
-      const tl = gsap.timeline({ defaults: { ease: 'out-expo' } })
-
-      tl.to('.hero__eyebrow > *', { yPercent: 0, opacity: 1, duration: 0.7, stagger: 0.05 }, 0)
-        .to(
-          '.hero__glyph',
-          { yPercent: 0, rotate: 0, duration: 1, stagger: { each: 0.025, from: 'start' } },
-          0.05
-        )
-        .to('.hero__aside > *', { y: 0, opacity: 1, duration: 0.7, stagger: 0.06 }, 0.15)
-        .to('.hero__rule', { scaleX: 1, duration: 0.9 }, 0.2)
-        .to('.hero__subtitle', { y: 0, opacity: 1, duration: 0.6 }, 0.25)
-        .to('.hero__cue', { y: 0, opacity: 1, duration: 0.6 }, 0.4)
-
-      // Departure: the hero tips away from the viewer and falls into depth as
-      // About rises to meet it. Perspective is set on the element itself so the
-      // vanishing point is the hero's own centre rather than the whole page's.
-      gsap.set('.hero__inner', {
-        transformPerspective: 1500,
-        transformOrigin: '50% 0%',
-      })
-
-      gsap.to('.hero__inner', {
-        yPercent: -12,
-        rotateX: 12,
-        z: -460,
-        opacity: 0.12,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: el,
-          start: 'top top',
-          end: 'bottom top',
-          scrub: 0.6,
-        },
-      })
-
-      // The two name lines drift apart slightly on scroll — a parallax tell.
-      gsap.to('.hero__line--a', {
-        xPercent: -4,
-        ease: 'none',
-        scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: 1 },
-      })
-      gsap.to('.hero__line--b', {
-        xPercent: 5,
-        ease: 'none',
-        scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: 1 },
-      })
+      gsap
+        .timeline({ defaults: { ease: 'out-expo' } })
+        .to('.hero__eyebrow', { y: 0, opacity: 1, duration: 0.6 }, 0)
+        .to('.hero__glyph', { yPercent: 0, duration: 0.9, stagger: { each: 0.02, from: 'start' } }, 0.05)
+        .to('.hero__aside > *', { y: 0, opacity: 1, duration: 0.6, stagger: 0.06 }, 0.15)
+        .to('.hero__rule', { scaleX: 1, duration: 0.8 }, 0.2)
+        .to('.hero__subtitle, .hero__cue', { y: 0, opacity: 1, duration: 0.6 }, 0.3)
     }, el)
 
     return () => ctx.revert()
   }, [ready])
 
+  const go = (e, href) => {
+    e.preventDefault()
+    scrollToSection(href)
+  }
+
   return (
     <section className="hero" id="hero" ref={root}>
       <div className="hero__inner">
-        <div className="hero__eyebrow mono">
-          <span>
-            <i className="dot" /> Portfolio / 2026
-          </span>
+        <p className="hero__eyebrow mono">
           <span>{PROFILE.location}</span>
           <span>{PROFILE.cohort}</span>
-        </div>
+        </p>
 
         <h1 className="hero__title">
           <span className="sr-only">
@@ -129,60 +84,59 @@ export function Hero({ ready }) {
 
         <div className="hero__foot">
           <div className="hero__aside">
+            {/* Each claim carries a citation mark that points at the note
+                below, and each note points at the work that backs it. */}
             <p className="hero__lede">
-              {PROFILE.tagline} Currently reading <em>{PROFILE.degree}</em> at {PROFILE.school},
-              where I pair engineering with product thinking.
+              {PROFILE.tagline}:{' '}
+              {HERO_CLAIMS.map((c, i) => (
+                <span key={c.text}>
+                  <span className="hero__claim">{c.text}</span>
+                  <Cite n={i + 1} />
+                  {i < HERO_CLAIMS.length - 2 ? ', ' : i === HERO_CLAIMS.length - 2 ? ' and ' : ''}
+                </span>
+              ))}
+              , from the data layer up to the interface. Currently reading {PROFILE.degree} at{' '}
+              {PROFILE.school}, where I pair engineering with product thinking.
             </p>
-            <div className="hero__actions">
-              <Magnetic strength={0.4}>
-                <button
-                  className="btn btn--primary"
-                  onClick={() => scrollToSection('#work')}
-                  data-cursor-label="Projects"
-                >
-                  <span data-magnetic-inner>
-                    View work
-                    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-                      <path
-                        d="M3 13L13 3M13 3H5M13 3v8"
-                        stroke="currentColor"
-                        strokeWidth="1.6"
-                        fill="none"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </span>
-                </button>
-              </Magnetic>
 
-              <Magnetic strength={0.3}>
-                <a
-                  className="btn btn--ghost"
-                  href={PROFILE.resume}
-                  target="_blank"
-                  rel="noreferrer"
-                  data-cursor-label="PDF"
-                >
-                  <span data-magnetic-inner>
-                    Résumé
-                    <span className="sr-only"> (opens in new tab)</span>
-                  </span>
-                </a>
-              </Magnetic>
+            <Notes
+              className="hero__notes"
+              label="Where each claim is shown"
+              items={HERO_CLAIMS.map((c) => ({ claim: c.text, note: c.note, href: c.href }))}
+            />
+
+            <div className="hero__actions">
+              <a className="btn btn--primary" href="#work" onClick={(e) => go(e, '#work')}>
+                <span>
+                  View work
+                  <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                    <path
+                      d="M8 3v10M3 8l5 5 5-5"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      fill="none"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </span>
+              </a>
+
+              <a className="btn btn--ghost" href={PROFILE.resume} target="_blank" rel="noreferrer">
+                <span>
+                  Résumé
+                  <span className="sr-only"> (opens in new tab)</span>
+                </span>
+              </a>
             </div>
           </div>
 
-          <button
-            className="hero__cue"
-            onClick={() => scrollToSection('#about')}
-            aria-label="Scroll to about"
-          >
+          <a className="hero__cue" href="#about" onClick={(e) => go(e, '#about')} aria-label="Scroll to about">
             <span className="mono">Scroll</span>
             <span className="hero__cueLine">
               <i />
             </span>
-          </button>
+          </a>
         </div>
       </div>
     </section>

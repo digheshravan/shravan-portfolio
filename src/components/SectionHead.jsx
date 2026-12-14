@@ -1,20 +1,14 @@
 import { Reveal } from './Reveal'
 
 /**
- * Consistent section masthead: index, headline, optional note.
+ * Consistent section masthead: headline, optional note.
  *
- * No kicker label above the title — a label restating what the heading
- * already says doesn't earn its line. The index stays: it's a numbered
- * readout, not decoration, and the site's own section rail depends on the
- * same ordering.
+ * No kicker and no 01–04 index: on this site a number means a citation,
+ * so the sections don't spend numbers on an order the nav already shows.
  */
-export function SectionHead({ index, title, note, align = 'left' }) {
+export function SectionHead({ title, note, align = 'left' }) {
   return (
-    <header className={`sectionHead sectionHead--${align}`} data-parallax="0.045">
-      <div className="sectionHead__meta mono">
-        <span className="sectionHead__index">{index}</span>
-        <span className="sectionHead__rule" />
-      </div>
+    <header className={`sectionHead sectionHead--${align}`}>
 
       <h2 className="sectionHead__title">
         <Reveal mode="word" stagger={0.05}>
