@@ -42,8 +42,6 @@ Two different reasons something can be missing from the repo: git is told to ign
 |---|---|---|---|
 | `node_modules/` | ~202 MB | `.gitignore` — dependencies | **No.** `npm install` regenerates it and gets you macOS-native binaries instead of Windows ones. Copying it across would actively break things. |
 | `dist/` | 1.5 MB | `.gitignore` — build output | **No.** `npm run build` regenerates it. |
-| `Shravan_CV 1.pdf` | 112 KB | `.gitignore` — carries a phone number | **Yes, if you still edit from it.** The file the *site* serves is `public/Shravan-Dige-CV.pdf`, which is tracked and arrives with the clone — this is only the source it was made from. |
-| `N130 Shravan Dige Final Report TIP.pdf` | 1.1 MB | `.gitignore` — employer strategy, mentor names, SAP/roll numbers, an unresolved security item in a still-live product | **Yes, if you'll reference it again** — it's the source material `PRODUCT.md`'s Experience section was written from. |
 | `.claude/settings.local.json` | 1.2 KB | `.gitignore` — machine-local settings | No — regenerate as needed. |
 | `.impeccable/config.local.json` | 46 B | `.gitignore` — local skill config | No — regenerates on first use. |
 | `.impeccable/hook.cache.json` | 2 KB | `.gitignore` — design-hook cache | No — regenerates automatically. |
@@ -51,7 +49,7 @@ Two different reasons something can be missing from the repo: git is told to ign
 | `.agents/skills/web-design-guidelines/` | 1.2 KB | Same as above | **No — reinstall.** Sourced from `vercel-labs/agent-skills` on GitHub per `skills-lock.json`. |
 | `skills-lock.json` | 298 B | Same as above | Only if you want a record of what to reinstall — it's the lockfile for the item above, not something to run. |
 
-**What that means in practice:** the only things worth physically carrying over (AirDrop, USB, cloud drive) are the two PDFs, and only if you still need them as working documents — everything else on this list is either regenerated automatically (`node_modules`, `dist`, the local config/cache files) or should be reinstalled fresh rather than copied (the two skill tooling directories). Nothing on this list is required for the site itself to build, run, or deploy; all of that lives in the 55 tracked files that already came across in the clone.
+Only the published résumé belongs in the checkout. Transfer private working documents separately.
 
 ## One thing to actually do, not just carry over
 

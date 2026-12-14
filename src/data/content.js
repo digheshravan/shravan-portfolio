@@ -1,10 +1,4 @@
-/**
- * Single source of truth for everything on the page.
- * Mirrors Shravan_CV_MIP.pdf — update here, the whole site follows.
- *
- * DOB and CGPA exist on the source CV and stay off this file, and off the
- * site, by decision — see PRODUCT.md "Capabilities and Constraints".
- */
+/** Public site copy. Verify changes against the published résumé and repositories. */
 
 export const PROFILE = {
   first: 'Shravan',
@@ -30,7 +24,7 @@ export const PROFILE = {
 // site's signature: a claim only gets a citation mark when there is evidence
 // on this page to point at. Notes name real projects only.
 export const HERO_CLAIMS = [
-  { text: 'RAG pipelines', note: 'PetPal AI at Tyrannix · DocMind', href: '#journey' },
+  { text: 'RAG pipelines', note: 'DocMind', href: '#work' },
   { text: 'LLM tooling', note: 'IPO Prospectus Risk Decoder, in development', href: '#work' },
   { text: 'full-stack products', note: 'MediSlot · Car Rental Management System', href: '#work' },
 ]
@@ -72,8 +66,8 @@ export const DOMAINS = [
   {
     id: '02',
     title: 'AI',
-    body: 'RAG systems shipped professionally and self-directed — PetPal AI at Tyrannix, DocMind, and the IPO Prospectus Risk Decoder.',
-    cite: { note: 'PetPal AI, in Experience', href: '#journey' },
+    body: 'I build retrieval systems for document analysis and research synthesis.',
+    cite: { note: 'DocMind, in Projects', href: '#work' },
   },
   {
     id: '03',
@@ -105,7 +99,7 @@ export const SKILLS = [
     group: 'Intelligence',
     blurb: 'Models wired into products, with retrieval and failure modes designed for.',
     items: ['Artificial Intelligence & ML', 'Generative AI & RAG', 'LLM applications', 'Document intelligence'],
-    shown: { note: 'Used in PetPal AI at Tyrannix', href: '#journey' },
+    shown: { note: 'Used in DocMind', href: '#work' },
   },
   {
     id: '03',
@@ -232,15 +226,7 @@ export const PROJECTS = [
   },
 ]
 
-/**
- * Professional experience. Sourced from the Technical Internship Program
- * report — every line here is in that document.
- *
- * Two things deliberately absent: no individual is named, and nothing
- * describes the employer's internal business strategy or any unresolved
- * issue in a product that is still theirs. Both are the owner's decisions,
- * recorded in PRODUCT.md.
- */
+/** Professional experience approved for publication. */
 export const EXPERIENCE = [
   {
     id: '01',
@@ -251,32 +237,12 @@ export const EXPERIENCE = [
     period: '18 May — 11 July 2026',
     duration: '8 weeks',
     location: 'Mumbai, India',
-    project: 'PetPal AI',
-    summary:
-      'Designed and built PetPal AI — a Pet Care Knowledge Portal & Intelligent Assistant grounded in verified articles rather than left to improvise.',
-    // Pulled out of the highlights list on purpose — this is the single
-    // strongest engineering-judgement line in the whole site: reaching for
-    // simpler infrastructure because the corpus size didn't justify more,
-    // not reaching for a vector database because it was available.
-    judgment:
-      'Chose keyword retrieval on Firestore, ranked by relevance and species match, over introducing a vector database — the accuracy at this corpus size did not justify the extra infrastructure.',
-    judgmentCite: { note: 'Compare DocMind, which does use a ChromaDB vector store', href: '#work' },
+    summary: 'During my eight-week internship, I contributed to mobile development and retrieval-augmented generation.',
     highlights: [
-      'Shipped a retrieval-augmented generation pipeline over Google Gemini 2.5 Flash, grounding every answer in 50+ authored articles and citing its sources',
-      'Modelled nine Firestore collections behind per-domain repository classes, keeping data access out of the presentation layer',
-      'Structured the Flutter app in clean data, domain and presentation layers with Riverpod state management and GoRouter navigation',
-      'Built pet profiles, a health tracker with weight charts and scheduled vaccination reminders, and a GPS service directory with distance sorting',
+      'Built reusable Flutter interface components and connected them to application state with Riverpod.',
+      'Worked on retrieving relevant source material to support AI-generated answers.',
     ],
-    stack: [
-      'Flutter',
-      'Dart',
-      'Firebase',
-      'Cloud Firestore',
-      'Gemini 2.5 Flash',
-      'RAG',
-      'Riverpod',
-      'Material 3',
-    ],
+    stack: ['Flutter', 'Dart', 'Riverpod', 'Firebase'],
   },
 ]
 

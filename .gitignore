@@ -15,13 +15,12 @@ dist-ssr
 !.vscode/extensions.json
 .idea
 
-# The served copy lives in public/Shravan-Dige-CV.pdf — this is the source file
-# it was made from, and it carries a phone number, so it stays out of the repo.
+# Private working files belong outside the project.
+.private/
+*.private.md
 Shravan_CV*.pdf
 
-# Internship report. Contains a former employer's internal business strategy,
-# named mentors, roll/SAP identifiers, and an unresolved security item in a live
-# product. It is source material for writing the site — never a published asset.
+# Exclude source documents
 *Final Report TIP*.pdf
 *Internship*Report*.pdf
 

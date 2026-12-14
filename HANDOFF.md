@@ -12,7 +12,7 @@
 
 1. **Never commit or push without the owner's explicit approval.** A push to `main` is a production deploy. The owner approves work index by index; propose → get a yes → implement exactly that → verify → report.
 2. **Every claim on the site must survive a click.** All copy lives in `src/data/content.js` and must be verifiable against the public GitHub repos or the CV (`public/Shravan-Dige-CV.pdf`). Never invent metrics, URLs, features, stacks, or status. See `PRODUCT.md` → "Evidence on Hand" and "Known absences".
-3. **Privacy boundaries are hard rules:** no date of birth, no CGPA, no mentor/individual names, nothing about Tyrannix's internal strategy, and never any mention of the unresolved security item from the internship report (see `PRODUCT.md`). The internship report PDF and source CV are gitignored source material — never publish them.
+3. **Privacy** — Use only public sources and approved résumé content. Keep private notes and original documents outside the repository and development server.
 4. **3D uniforms:** per-frame shader writes go to `mat.current.uniforms`, never the memoised object passed as the `uniforms` prop. Getting this wrong freezes the entire 3D system silently (it shipped broken once — see §6).
 5. **Accessibility floors are non-negotiable:** no text under 11px (`--t-micro`), contrast ≥ 4.5:1 (3:1 for WCAG large text), no infinite decorative animation, reduced motion fully honoured, the menu's focus/Escape/inert behaviour preserved, native cursor never hidden.
 
@@ -24,7 +24,7 @@ A single-page React + WebGL portfolio for **Shravan Dige** — MBA Tech student 
 
 - **Primary audience:** recruiters and hiring contacts, India first, often on a mid-range Android phone. They verify claims against GitHub within a minute.
 - **Secondary audience:** the public record — peers, collaborators.
-- **Positioning (current):** *"I build software that reads and reasons over real documents."* Evidence: PetPal AI (RAG, shipped professionally at Tyrannix during an 8-week internship), DocMind (public repo, document intelligence), IPO Prospectus Risk Decoder (in development, no public repo — CV-sourced only), plus MediSlot and a Car Rental Management System (full-stack).
+- **Positioning (current):** *"I build software that reads and reasons over real documents."* Evidence: DocMind (public repo, document intelligence), IPO Prospectus Risk Decoder (in development, no public repo — CV-sourced only), plus MediSlot and a Car Rental Management System (full-stack).
 
 Full product brief, audience, evidence list and principles: **`PRODUCT.md`** (accurate, read before touching copy).
 
@@ -59,7 +59,7 @@ npm run preview   # serve the build
 ```
 index.html                     fonts, meta, favicon (inline SVG "S")
 vite.config.js                 manualChunks: react → 'react', gsap/lenis → 'motion'. three/r3f deliberately NOT chunked (see §9)
-public/Shravan-Dige-CV.pdf     the published résumé (clean copy: no DOB/CGPA)
+public/Shravan-Dige-CV.pdf     the published résumé
 src/
   main.jsx                     mounts App, imports the three CSS files
   App.jsx                      Preloader → lazy <Scene> (StaticField fallback) → Atmosphere/Cursor/ScrollProgress → Nav → <main> sections → SectionRail
@@ -220,7 +220,7 @@ Verified for `40a23d9`: build passes, `git diff --check` clean, console clean, c
 - `--z-grain` token in `base.css` is unused since grain was removed; `.cursor__label` and `.cursor__dot[data-state='label']` and `.preloader__counter.is-resolved` still use the accent (outside `<main>`; fine but worth a look under the one-accent rule).
 - Stale comments: `ui.css` header mentions "marquee"/"mocks"; a `base.css` comment mentions `.mock__state--pending`; `App.jsx` comment says the preloader "runs for several seconds" (it's ~1.1 s now).
 - `THREE.Clock` deprecation warning comes from r3f 9.7 internals with three 0.185 — needs an r3f upgrade.
-- `src/Shravan_CV_MIP.pdf` exists locally and is gitignored (`Shravan_CV*.pdf`) — source CV with DOB/CGPA. Never commit or serve it.
+- Keep local working materials outside the web root. Transfer them separately when changing machines.
 
 ## 11. Open decisions (owner's call — don't decide them)
 
@@ -243,7 +243,11 @@ Verified for `40a23d9`: build passes, `git diff --check` clean, console clean, c
 6. Grep guards after palette/content changes:
    ```bash
    grep -rn -- '--cyan\|--vio\|--pink\|--iri\|font-variation-settings\|Archivo' src/ index.html   # expect nothing
-   grep -rn 'Date of Birth\|CGPA' src/ public/ index.html                                         # expect only the doc comment in content.js
+   git grep -inE 'Date of Birth|CGPA' -- src/ index.html  # expect no matches
    ```
 7. Browser-testing caveat: a backgrounded/throttled tab stalls rAF, GSAP and timers. Count rAF callbacks over 1 s before trusting any timing measurement.
 8. Ask before committing. Ask before pushing (= deploying). Report what you verified and what you couldn't.
+
+## Internship privacy
+
+Keep the internship in Experience only. Omit the project name, product details, demos and repository links from public materials, including the résumé.

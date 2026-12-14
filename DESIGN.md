@@ -102,7 +102,7 @@ components:
 **Direction**
 
 - **Product:** a software and AI portfolio showing systems that read and reason
-  over real documents (PetPal AI, DocMind, the IPO Prospectus Risk Decoder),
+  over real documents (DocMind, the IPO Prospectus Risk Decoder),
   plus full-stack products.
 - **Character:** exact, studious, quietly confident.
 - **World:** annotated documents: footnotes, citations, margins, the evidence
