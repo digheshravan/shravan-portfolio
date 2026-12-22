@@ -1,12 +1,13 @@
 # Shravan Dige — Portfolio
 
-The portfolio of Shravan Dige, MBA Tech (Computer Engineering) at NMIMS Mumbai:
-software that reads and reasons over real documents. Live at
+The portfolio of Shravan Dige, a software developer in Mumbai and MBA Tech
+(Computer Engineering) student at NMIMS. Live at
 **<https://www.shravandige.dev/>**.
 
-A single-page React site with one continuous WebGL scene behind the whole page.
-Every claim on the page carries a citation mark that links to the evidence: a
-section of the site, a public repository, or the CV.
+A single-page React site built as a small museum. One continuous Three.js scene
+runs behind the page, and scrolling moves through it: a sculpture, a desk, a
+road with four project exhibits, then experience, recognition, education and
+contact.
 
 ```bash
 npm install
@@ -21,99 +22,88 @@ No backend, no database, no environment variables. Vercel deploys every push to
 ## Stack
 
 - **React 19** + **Vite 8** (Rolldown), plain JSX
-- **@react-three/fiber 9** + **three 0.185**: custom GLSL, no drei, no post-processing
-- **GSAP 3** (ScrollTrigger) + **Lenis**, both running off one clock
-- Hand-written CSS (`base` → `ui` → `sections`) with custom-property tokens
-- Fonts: Fraunces (display), Inter Tight (body), JetBrains Mono (data and labels), Instrument Serif (quotes)
+- **three 0.185**, used directly
+- Hand-written CSS in one file, with custom-property colours
+- System fonts only, so there are no font requests
 
 ## How it's put together
 
 ```
 src/
-  data/content.js      Every piece of copy on the site. Edit here, not in JSX.
-  data/scenes.js       What the 3D shows per section, and per project pipeline step.
-  lib/sceneState.js    The `scene` singleton the 3D reads every frame, plus beat/scrub helpers.
-  lib/motionState.js   Scroll and pointer state; prefersReducedMotion() (URL-aware).
-  lib/gsap.js          Plugin registration and custom eases.
-  hooks/               Smooth scroll, section choreography, frameloop gating, quality tier.
-  three/               Scene (one fixed <Canvas>), four instanced primitives, shaders, ?lab=1.
-  sections/            Hero, About, Skills, Work, Experience, Contact.
-  components/          Cite, Nav, Preloader, Reveal, SectionHead, Cursor, Overlays, StaticField.
-  styles/              base (tokens, type, .cite) → ui (chrome) → sections (layout).
-docs/adr/              17 architecture decisions. Read docs/adr/README.md first.
+  main.jsx, App.jsx        Entry. App renders <Museum>.
+  museum/
+    Museum.jsx             Page state: theme, reader, dialogs, Escape, focus return.
+    data/chapters.js       Sections, navigation, links and all section copy.
+    data/exhibits.js       The four projects: copy, stack, repository, code links.
+    hooks/useTour.js       Connects React to the scroll and the scene; loads Three.js.
+    hooks/useReducedMotion.js
+    scene/tour.js          Scroll position → where the visitor is. Swaps the project card.
+    scene/gallery.js       Every 3D object, the road, the camera and the render loop.
+    scene/car.js           The car: body, cabin, wheels, lights and how it leans.
+    scene/merge.js         Joins fixed meshes so each frame needs fewer draw calls.
+    scene/quality.js       Lowers 3D detail on devices that can't keep up.
+    components/            Header, Footer, Chapters, ProjectGrounds, Dialogs,
+                           ExhibitReader, ExhibitLab, Icon, ExternalLink.
+    museum.css             All styles.
+docs/adr/                  Architecture decisions. Several describe the previous site;
+                           see HANDOFF.md for which still apply.
 ```
 
-### The 3D system
+### Scroll and scene
 
-The scene is made from four instanced primitives: **rows** (information),
-**nodes** (entities), **links** (relationships) and **layers** (architecture).
-Each one moves between named *formations* (`SCATTER`, `STRATA`, `PIPE`,
-`RESOLVE`, `LIVING`, and others) by crossfading shader uniforms. Nothing
-remounts.
+- The document's scroll position is the only source of truth. `tour.js` turns
+  it into `travel` (between sections) and `progress` (along the road). The
+  scene eases toward both.
+- That state lives in one mutable object outside React (ADR-0002). React only
+  re-renders when the current section or the next stop changes.
+- `ProjectGrounds` is memoised because the scene writes its card visibility,
+  opacity and pin positions straight to the DOM. Don't give it changing props.
+- Rendering is on demand. `wake()` asks for a frame, and frames stop once
+  nothing is moving.
+- `gallery()` creates its own canvas and returns `dispose()`. StrictMode mounts
+  twice in development, and a disposed WebGL context can't be reused on the
+  same canvas.
+- Three.js loads through a dynamic import. Don't add a `manualChunks` entry for
+  it: that pulls it into the first load.
 
-- What the scene shows is data in `scene`, not React state. ScrollTriggers
-  write to it, and each primitive's `useFrame` eases toward it (ADR-0002, 0012).
-- Each section has a beat (`SECTION_BEATS`). On desktop, every project pins and
-  scrubs through its own pipeline (`PROJECT_SCENES`, ADR-0017). Project beats
-  are matched to `content.js` pipelines by position, and a dev-only check throws
-  if the counts differ.
-- The frameloop is gated. A hidden tab renders nothing; an idle page renders
-  only while a tween is running (ADR-0013).
-- **Write per-frame uniforms to `mat.current.uniforms`**, never to the object
-  passed as the `uniforms` prop. r3f copies that object into the material, so
-  changing the copy you hold does nothing. This mistake once froze the whole
-  scene in production.
+### Exhibits
 
-### The citation mark
+A project card opens the exhibit reader: a desktop-style window with the
+project's write-up, links to the code, and an interactive example that uses
+sample data. The Index opens a short preview first.
 
-`components/Cite.jsx` places a small numbered mark next to a claim and links it
-to a note pointing at the evidence. Notes either scroll to a section, moving
-keyboard focus there too, or open a public URL. Numbering restarts in each
-section. The rule: **no evidence, no mark.**
+### Motion and fallbacks
 
-### Motion
-
-- Lenis smooth scroll and every GSAP tween run on GSAP's ticker (ADR-0001).
-- Each element gets one short entrance: a 16px rise over 0.7 s, played once.
-  Hover only changes color. There are no infinite loops.
-- **Never `gsap.from()`.** Use `fromTo()` or `set()` + `to()`. A bare `from()`
-  records the current state as its destination, so a `ScrollTrigger.refresh()`
-  can leave content stuck at `opacity: 0`.
-- `gsap.context(fn, el)` scopes selectors to `el`'s descendants. Reach the root
-  itself through its ref.
-
-### Reduced motion and performance
-
-- `prefers-reduced-motion` turns off WebGL, Lenis and the entrances, and shows
-  `StaticField`, a static SVG diagram of the same system (ADR-0016). Force
-  either path with `?motion=reduced` or `?motion=full`.
-- three.js arrives in a lazy chunk, so it never blocks first render. Don't add
-  a `manualChunks` entry for `three` or `@react-three`; doing so drags React
-  into that chunk and preloads about 890 kB up front.
-- `useQualityTier()` scales instance counts for low-end devices.
+- `prefers-reduced-motion` stops the rotation, camera travel, card animation
+  and smooth scrolling. The 3D objects still appear, as still images. Force
+  either mode with `?motion=reduced` or `?motion=full`.
+- `?scene=lite` and `?scene=full` do the same for 3D detail.
+- Each project has its own link, such as `/#docmind`.
+- The rotation on the home screen has a pause button.
+- Without WebGL, the page works as text. The project card still follows the
+  scroll.
 
 ### Accessibility floors
 
-- No text below 11px (`--t-micro`).
-- Text contrast of at least 4.5:1.
-- The native cursor is never hidden (ADR-0015).
-- The menu is modal: Escape closes it, focus moves into it, and the content
-  behind is `inert`.
-- In-page links move keyboard focus to their target.
+- Left and right arrow keys move one stop at a time.
+- No text below 11px, and text contrast of at least 4.5:1 in both themes.
+- Every exhibit can be reached from the keyboard. Escape closes the card, a
+  dialog or the reader, and focus returns to where it was.
+- The page behind the reader is `inert`.
 
 ## Editing content
 
-All copy lives in `src/data/content.js`: profile, hero claims, domains, skills,
-projects, experience, education and recognition. It must match the CV and the
-public repositories. See `PRODUCT.md` for what can and can't be claimed,
-including the privacy rules.
+Section copy is in `src/museum/data/chapters.js`; project copy is in
+`src/museum/data/exhibits.js`. Both must match the CV and the public
+repositories. Read `PRODUCT.md` first for what can be claimed and the privacy
+rules.
 
 The résumé served at `/Shravan-Dige-CV.pdf` lives in `public/`. Replace that
 file to update the download.
 
 ## Further reading
 
-- `HANDOFF.md`: current state, history, open decisions, and how to work on the project
+- `HANDOFF.md`: current state, history, open decisions, and how to work here
 - `PRODUCT.md`: audience, positioning, evidence and privacy boundaries
 - `DESIGN.md`: the visual system
 - `docs/adr/`: architecture decisions

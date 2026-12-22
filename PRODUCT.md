@@ -37,7 +37,7 @@ Around that sit two self-directed full-stack/mobile products (MediSlot, Car Rent
 ## Capabilities and Constraints
 
 - Live at **shravandige.dev**, deployed on Vercel from `digheshravan/shravan-portfolio`, which is **a public repository** — the source is part of what a visitor can inspect.
-- Single-page React application; no backend, no database, no authentication. Content is static and edited in `src/data/content.js`.
+- Single-page React application; no backend, no database, no authentication. Content is static and edited in `src/museum/data/`.
 - The scroll, WebGL and motion architecture are hand-written and documented in `docs/adr/` (seventeen ADRs, two superseded and kept as written rather than rewritten — see the ADR README's conventions). Those decisions are load-bearing and should be read before changing motion or layering.
 - The implementation currently honours `prefers-reduced-motion` with a full calm path, and a `?motion=full` / `?motion=reduced` URL override in either direction. This is existing behaviour, not a product requirement the owner has stated.
 - Use only the approved public résumé in `public/`.
