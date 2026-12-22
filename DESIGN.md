@@ -90,7 +90,7 @@ the default. The visitor can change theme from the header or the reader.
 | Section | Object |
 |---|---|
 | Home | Lacquered blue trefoil knot on a stepped plinth |
-| About | Desk with a computer |
+| About | Desk with a silver 16-inch MacBook Pro that opens on the way down and shuts on the way back up |
 | Skills | Four stacked slabs, one per skill group |
 | Projects | Road, car and four exhibits: pages, bars, a medical cross, a steering wheel |
 | Experience | Internship pass on a ribbon |

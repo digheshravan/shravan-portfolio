@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { createCar } from './car'
+import { createLaptop, LAPTOP_WIDTH } from './laptop'
 import { mergeStatic } from './merge'
 import { createQuality } from './quality'
 
@@ -648,20 +649,19 @@ export function gallery(app, host) {
   block('#cdc9bd', 0, 0.873, 0, 7.24, 0.169, 3.15, 0.048)
   block(white, 0, 0.935, 0, 7.285, 0.08, 3.21, 0.043)
   for (let s of [-1, 1]) block(stone, 2.93 * s, 0.44, 0, 0.43, 0.89, 2.85)
-  shadow(0, 0.98, 0, 4, 2)
-  block(metal, 0, 1.04, 0, 1.51, 0.112, 1.08, 0.04)
-  block(metal, 0, 1.56, -0.148, 1.06, 0.98, 0.094, 0.038).rotation.x = 0.18
-  block('#acb4c4', 0, 2.692, 0.036, 4.34, 2.737, 0.188, 0.086)
-  block('#101117', 0, 2.785, 0.111, 4.308, 2.48, 0.092, 0.046)
+  shadow(0, 0.98, 0.1, 5.3, 3.9)
   const wall = tex(
     (g, w, h) => {
+      g.scale(1.5, 1.5)
+      w /= 1.5
+      h /= 1.5
       let grad = g.createLinearGradient(0, 0, w, h)
       grad.addColorStop(0, '#0d205a')
       grad.addColorStop(0.5, '#5654f4')
       grad.addColorStop(1, '#efc1ec')
       g.fillStyle = grad
       g.fillRect(0, 0, w, h)
-      for (let i = 0; i < 8; i++) {
+      for (let i = 0; i < 9; i++) {
         let j = i * 92
         let a = g.createLinearGradient(0, j - 166, 0, j + 300)
         a.addColorStop(0, i % 2 ? '#9888ff' : '#6ec6ff')
@@ -678,29 +678,36 @@ export function gallery(app, host) {
       g.fillStyle = '#ffffff'
       g.font = '76px Georgia'
       g.textAlign = 'center'
-      g.fillText('Shravan Dige', 512, 284)
+      g.fillText('Shravan Dige', 512, 318)
       g.font = '22px Helvetica'
-      g.fillText('Software   /   Applied AI', 512, 341)
+      g.fillText('Software   /   Applied AI', 512, 375)
       g.fillStyle = '#ffffff44'
       g.beginPath()
-      g.roundRect(347, 499, 330, 62, 17)
+      g.roundRect(347, 577, 330, 62, 17)
       g.fill()
       for (let i = 0; i < 6; i++) {
         g.fillStyle = ['#77d2f9', '#fffbcf', '#ff805c', '#a2afef', '#86e59a', '#e3e2ef'][i]
         g.beginPath()
-        g.roundRect(357 + i * 53, 508, 44, 44, 9)
+        g.roundRect(357 + i * 53, 586, 44, 44, 9)
         g.fill()
       }
+      // The camera notch and the display's rounded top corners.
+      g.fillStyle = '#050608'
+      g.beginPath()
+      g.roundRect(462, -12, 100, 32, 7)
+      g.fill()
+      g.beginPath()
+      g.rect(0, 0, w, h)
+      g.roundRect(0, 0, w, h + 40, 22)
+      g.fill('evenodd')
     },
-    1024,
-    576
+    1536,
+    993
   )
-  print(wall, 0, 2.78, 0.159, 4.166, 2.344)
-  block(metal, 0, 1, 1, 2.49, 0.063, 0.78, 0.028)
-  for (let i = 0; i < 14; i++)
-    for (let j = 0; j < 4; j++)
-      block('#fffdf8', (i - 6.5) * 0.171, 1.05, 0.728 + j * 0.171, 0.154, 0.042, 0.15, 0.012)
-  block(white, 1.68, 1.05, 0.974, 0.337, 0.132, 0.58, 0.064)
+  wall.anisotropy = 8
+  const laptop = createLaptop({ env: studio, screen: wall })
+  laptop.group.scale.setScalar(4.1 / LAPTOP_WIDTH)
+  add(laptop.group, 0, 0.976, 0.06)
   for (let i = 0; i < 4; i++)
     block(
       [blue, white, navy, stone][i],
@@ -1023,7 +1030,8 @@ export function gallery(app, host) {
     return { center: (bottom + end) / 2 / h, available: Math.max(0.24, (bottom - end) / h) }
   }
   // A pair of fine, twisted ribbons connects the three elevations.
-  for (const still of [desk, hanger, stack, medal, books]) mergeStatic(still)
+  mergeStatic(desk, [laptop.group])
+  for (const still of [hanger, stack, medal, books]) mergeStatic(still)
   const threads = add(new T.Group(), 0, 0, 0, world)
   let span = 0
   function weave(gap, z, anchors) {
@@ -1036,7 +1044,9 @@ export function gallery(app, host) {
     threads.clear()
     const paths = anchors.slice(0, -1).map((point, i) => {
       const end = anchors[i + 1],
-        sign = i % 2 ? 1 : -1
+        sign = i % 2 ? 1 : -1,
+        // The first ribbon lands behind the open laptop, not across its screen.
+        behind = i ? 0 : -2.7
       return [
         point.clone().add(V(0, -[2.45, 1.24, 1.86, 0.35, 2.86, 2.11, 1.63][i], 0)),
         point
@@ -1046,12 +1056,12 @@ export function gallery(app, host) {
         point
           .clone()
           .lerp(end, 0.58)
-          .add(V(-sign * 1.65, 0, -0.55)),
+          .add(V(-sign * 1.65, 0, -0.55 + behind * 0.6)),
         point
           .clone()
           .lerp(end, 0.78)
-          .add(V(sign * 0.64, 0, -0.5)),
-        end.clone().add(V(0, 0, -0.4)),
+          .add(V(sign * 0.64, 0, -0.5 + behind)),
+        end.clone().add(V(0, 0, -0.4 + behind)),
       ]
     })
     for (const path of paths) {
@@ -1155,6 +1165,8 @@ export function gallery(app, host) {
       -0.11 + 0.16 * passPhase + (app.reduce ? 0 : x * 0.088)
     )
     hanger.position.x = 0.38
+    // The laptop opens on the way down to the desk and shuts on the way back up.
+    laptop.open(app.reduce ? 1 : ease(clamp((travel - 0.58) / 0.42)))
     const stackedMap = mobile && !(w >= 560 && h < 500 && w > h)
     const overview = stackedMap
       ? Math.max(56, (33 * h) / w)

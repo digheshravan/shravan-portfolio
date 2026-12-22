@@ -79,6 +79,9 @@ link preview (`public/social-preview.jpg` and `index.html`), and lighter 3D.
 `scene/merge.js` joins fixed meshes, and `scene/quality.js` lowers detail on slow
 devices.
 
+The About desk now holds a 16-inch MacBook (`scene/laptop.js`) in place of the
+desktop display. Its lid follows the scroll; with reduced motion it stays open.
+
 **Not tested:** Safari, Firefox, real phones, screen readers, and frame rate on
 a mid-range Android phone. `PRODUCT.md` makes that last one a priority.
 
@@ -108,17 +111,14 @@ approved that yet.
 
 ## 7. Open items for the owner
 
-1. The IPO Risk Decoder exhibit lists "Planned tools · Python, PDF parsing and
-   language models". `PRODUCT.md` only supports Python and language models.
-   Confirm PDF parsing or remove it.
-2. Update the ADRs (section 6).
-3. `PRODUCT.md` still mentions the old Work section's "Flagship" badges and
+1. Update the ADRs (section 6).
+2. `PRODUCT.md` still mentions the old Work section's "Flagship" badges and
    pipeline steps.
-4. `.impeccable/design.json` is an export of a much older design. Regenerate or
+3. `.impeccable/design.json` is an export of a much older design. Regenerate or
    delete it.
-5. Share the live address in WhatsApp or LinkedIn once to check
+4. Share the live address in WhatsApp or LinkedIn once to check
    the link preview. It can't be tested locally.
-6. Try the site on a real mid-range Android phone. The lighter 3D mode has only
+5. Try the site on a real mid-range Android phone. The lighter 3D mode has only
    been tested on a Mac with the browser slowed down.
 
 `HANDOVER.md` is a historical note about an August 2026 change of machine.

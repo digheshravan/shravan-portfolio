@@ -40,6 +40,7 @@ src/
     scene/tour.js          Scroll position → where the visitor is. Swaps the project card.
     scene/gallery.js       Every 3D object, the road, the camera and the render loop.
     scene/car.js           The car: body, cabin, wheels, lights and how it leans.
+    scene/laptop.js        The MacBook on the About desk, and its opening lid.
     scene/merge.js         Joins fixed meshes so each frame needs fewer draw calls.
     scene/quality.js       Lowers 3D detail on devices that can't keep up.
     components/            Header, Footer, Chapters, ProjectGrounds, Dialogs,
