@@ -39,7 +39,7 @@ export const PROJECTS = [
     short: 'A planned tool for comparing how IPO filings describe risk.',
     description:
       'I’m designing a way to read the risk factors in a draft red herring prospectus, the document a company files ahead of an IPO. The aim is to help readers find the figures behind broad claims and decide which passages deserve a closer look.',
-    stack: 'Planned tools · Python, PDF parsing and language models',
+    stack: 'Planned tools · Python and language models',
     repo: null,
     icon: 'M4 4v16h16M8 16v-4m5 4V6m5 10V9',
     labTitle: 'Read a sample disclosure',
