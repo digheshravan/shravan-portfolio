@@ -1111,7 +1111,7 @@ export function gallery(app, host) {
         ? Math.max(height / frames[i].available, (width * h) / w)
         : Math.max(depth, ((width * h) / w) * 1.8)
     const distances = [
-      fit(0, 13.3, 11, 10.1),
+      fit(0, 14, 11.5, 10.9),
       fit(1, 13.4, 12.5, 8.5),
       fit(2, 14, 10, 10),
       0,
@@ -1140,7 +1140,8 @@ export function gallery(app, host) {
     shots[0].r += start * 1.2
     shots[0].pitch += y * 0.022
     shots[0].yaw += x * 0.03
-    shots[0].fy -= mobile ? 0.027 : 0.047
+    // Centred between the header (or the buttons, on phones) and the footer.
+    shots[0].fy -= mobile ? 0.002 : 0.014
     binding.rotation.set(
       -0.18 + y * 0.25 + 0.16 * start,
       0.09 + spin + turn + x * 0.28 + start * 0.7,
