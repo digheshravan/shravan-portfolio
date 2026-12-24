@@ -1,5 +1,6 @@
 // The four public project exhibits. Every surface that shows a project (card,
-// index, preview, reader) reads from here.
+// index, preview, reader) reads from here. Add `demo: 'https://…'` to a project
+// to show a Live demo button at the top of its page.
 export const PROJECTS = [
   {
     id: 'docmind',
@@ -9,6 +10,10 @@ export const PROJECTS = [
     short: 'Compare contract clauses or investigate competing findings across research papers.',
     description:
       'DocMind helps readers check what changed between two contracts and where research papers disagree. I built separate workflows because a contract review needs precise wording, while a literature review needs evidence from several sources.',
+    problem:
+      'It takes careful reading to see what changed between two contracts, or where research papers disagree.',
+    built:
+      'Two workflows. One puts matching clauses side by side. The other reviews up to 15 papers and checks them for conflicting findings.',
     stack: 'React, FastAPI, SQLAlchemy, ChromaDB, MiniLM, Llama 3.3',
     repo: 'https://github.com/digheshravan/DocMind',
     icon: 'M6 3h8l4 4v14H6ZM14 3v5h4M9 12h6M9 16h4',
@@ -39,6 +44,10 @@ export const PROJECTS = [
     short: 'A planned tool for comparing how IPO filings describe risk.',
     description:
       'I’m designing a way to read the risk factors in a draft red herring prospectus, the document a company files ahead of an IPO. The aim is to help readers find the figures behind broad claims and decide which passages deserve a closer look.',
+    problem:
+      'An IPO filing can make a broad claim about risk while the figures that matter sit elsewhere in the text.',
+    built:
+      'Still in design: a tool that pulls out risk statements with their original passages and compares them across filings.',
     stack: 'Planned tools · Python and language models',
     repo: null,
     icon: 'M4 4v16h16M8 16v-4m5 4V6m5 10V9',
@@ -68,6 +77,10 @@ export const PROJECTS = [
     short: 'Book a clinic appointment and follow the patient from check-in to consultation.',
     description:
       'I built MediSlot around the distinction between booking time at a clinic and waiting to see a doctor. A patient chooses a slot, a clinic assistant manages arrivals and the doctor can follow the queue for the day.',
+    problem:
+      'Booking time at a clinic and waiting to see the doctor are separate things, and both need tracking.',
+    built:
+      'An app where patients book a slot, assistants check them in and doctors follow the day’s queue.',
     stack: 'Flutter, Dart, Supabase, PostgreSQL',
     repo: 'https://github.com/digheshravan/doctor-apppointment-application',
     icon: 'M9 4h6v5h5v6h-5v5H9v-5H4V9h5Z',
@@ -98,6 +111,10 @@ export const PROJECTS = [
     short: 'Request a car for a date range and follow the owner’s decision.',
     description:
       'I built an Angular and Spring Boot application where customers search for a car, choose rental dates and submit a request. The owner can manage listings and review requests. The two views share a booking record in MySQL.',
+    problem:
+      'Asking for a rental car doesn’t confirm it. The owner still has to agree to the dates.',
+    built:
+      'A booking system where customers request a car and the owner approves or rejects it, both working from one record.',
     stack: 'Angular, Spring Boot, Spring Data JPA, MySQL',
     repo: 'https://github.com/digheshravan/Car_Rental_System',
     icon: 'M4 17v-6l3-5h10l3 5v6ZM4 11h16M7 14h1m8 0h1M6 17v2m12-2v2',

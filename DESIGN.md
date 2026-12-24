@@ -1,6 +1,6 @@
 ---
 name: Shravan Dige Portfolio
-description: A portfolio arranged as a small museum. One continuous 3D scene follows the scroll, from a blue lacquered sculpture to a road with four project exhibits. Large serif headings, quiet system type, one blue accent.
+description: A portfolio arranged as a small museum. One continuous 3D scene follows the scroll, from a blue lacquered sculpture to a road with four project exhibits. Large serif headings, a quiet sans for everything else, one blue accent.
 colors:
   dark:
     bg: "#0c0e14"
@@ -15,10 +15,8 @@ colors:
     blue: "#213fc5"
     line: "#29293233"
 typography:
-  display: "'Times New Roman', serif"
-  cardTitle: "Georgia, serif"
-  body: "-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif"
-  label: "Menlo, monospace"
+  display: "'Newsreader Variable', Georgia, serif"
+  body: "'Instrument Sans Variable', -apple-system, 'Helvetica Neue', Arial, sans-serif"
 spacing:
   gutter: "5vw"
 ---
@@ -62,15 +60,17 @@ the default. The visitor can change theme from the header or the reader.
 
 | Role | Family | Size |
 |---|---|---|
-| Name (`h1`) | Times New Roman | `min(12.45vw, 19svh)` |
-| Section headings | Times New Roman | about 46–145px, by section and width |
-| Project card title | Georgia | `clamp(37px, 4.1vw, 63px)` |
-| Body | System sans | 16–23px, fluid |
-| Labels, dates, stacks | Menlo | 11–12px |
+| Name (`h1`) | Newsreader | `min(12.45vw, 19svh)` |
+| Section headings | Newsreader | about 46–145px, by section and width |
+| Project card title | Newsreader | `clamp(37px, 4.1vw, 63px)` |
+| Body | Instrument Sans | 16–23px, fluid |
+| Labels, dates, skills | Instrument Sans, 500 | 12–15px |
 
-- Everything is a system font. Headings render slightly differently on Windows
-  and Android, where Menlo and the Apple faces are missing.
-- Display type has tight tracking (about −0.06em). Small text doesn't.
+- Both fonts are served from the site, so it looks the same on every device.
+  Newsreader uses its optical sizes: large headings get the sharper cut.
+- The 3D objects are lettered in the same two fonts. The scene waits up to 1.5
+  seconds for them.
+- Display type is tightened slightly (about −0.04em). Small text isn't.
 - Sentence case. Nothing below 11px.
 
 ## Layout
@@ -98,13 +98,22 @@ the default. The visitor can change theme from the header or the reader.
 | Education | Four stacked books |
 | Contact | Twisted wire orbit |
 
-- Fine twisted ribbons link one section's object to the next during travel.
+- One band of fine lines links the objects during travel. Its seven legs form a
+  single wave: each swings to the opposite side from the last, turns once, and
+  gathers to a thread behind the next object. A light runs down it with the
+  scroll, so it never moves on its own.
+- The MacBook's screen shows DocMind marking a change between two sample clauses
+  once the lid is up. Clicking it opens DocMind; the About link does the same.
+- An exhibit lights up when the car reaches it. Clicking the car blinks its
+  headlights.
+- Choosing a skill slides out its group's slab and lists where it was used. Only
+  link a skill to work that shows it; the rest stay plain text.
 - The camera follows the car's real position on the road, moving closer and
   lower near each exhibit. On wide screens the board fades out before it reaches
   the project card.
-- **The car** is an original two-door coupe, modelled in code with no badges. Its
-  body is one smooth surface, and the lights, vents and panel gaps are cut from
-  it. Keep it unbranded.
+- **The car** is an original low mid-engine coupe, modelled in code with no
+  badges. Its body is one smooth surface, and the lights, intakes and panel gaps
+  are cut from it. Keep it unbranded.
 - The two front exhibits are lower, with their pins in front, so they never hide
   the car on the far straight.
 - Privacy: the internship pass shows the company, role, city and dates only.
@@ -118,6 +127,8 @@ the default. The visitor can change theme from the header or the reader.
 - **Driving:** the car squats as it pulls away, dips and brightens its brake
   lights as it slows, and leans in the bend. Scrolling back up reverses it, with
   its reversing lights on.
+- **MacBook lid:** a full swing takes at least 2.6 seconds, however fast the
+  scroll. The DocMind example then plays once, over 2.8 seconds.
 - **Section copy** fades and rises as its section arrives, driven by the scroll.
   Browsers without scroll-driven animations show it in place.
 - **Slow devices:** the 3D drops resolution first, then moving shadows and the

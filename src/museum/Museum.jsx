@@ -117,6 +117,19 @@ export function Museum() {
     if (!card.hidden) show(Number(card.dataset.project))
   }, [show])
 
+  // The laptop in the scene opens DocMind when it's clicked.
+  useEffect(() => {
+    tour.open = show
+  }, [tour, show])
+
+  const showGroup = useCallback(
+    (group) => {
+      tour.skillGroup = group
+      tour.renderer?.wake()
+    },
+    [tour]
+  )
+
   function openIndex() {
     index.current.showModal()
     index.current.scrollTop = 0
@@ -179,8 +192,8 @@ export function Museum() {
       />
       <main inert={isReading}>
         <Home onExplore={() => jump(3)} />
-        <About />
-        <Skills />
+        <About onOpen={show} />
+        <Skills onGroup={showGroup} onJump={jump} onOpen={show} />
         <ProjectGrounds onJump={jump} onInspect={inspect} />
         <Experience />
         <Recognition />

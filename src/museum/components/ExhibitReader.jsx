@@ -28,7 +28,38 @@ function ProjectArticle({ index, lab, onLab, onPreview, onLeave }) {
     <>
       <div className="over">{project.tag}</div>
       <h2>{project.name}</h2>
-      <p>{project.description}</p>
+      <div className="links">
+        {project.demo && (
+          <ExternalLink href={project.demo} className="primary">
+            Live demo
+          </ExternalLink>
+        )}
+        {project.repo ? (
+          <ExternalLink href={project.repo}>View on GitHub</ExternalLink>
+        ) : (
+          <span>Design in progress</span>
+        )}
+        <CopyButton
+          key={project.id}
+          text={`${window.location.origin}/#${project.id}`}
+          idle="Copy link"
+          onFail={() => 'Copy it from the address bar'}
+        />
+      </div>
+      <dl className="summary">
+        <div>
+          <dt>The problem</dt>
+          <dd>{project.problem}</dd>
+        </div>
+        <div>
+          <dt>{project.repo ? 'What I built' : 'What I’m building'}</dt>
+          <dd>{project.built}</dd>
+        </div>
+        <div>
+          <dt>Tech</dt>
+          <dd>{project.stack}</dd>
+        </div>
+      </dl>
       <div className="experiment">
         <div className="labtop">
           <strong>{project.labTitle}</strong>
@@ -45,24 +76,9 @@ function ProjectArticle({ index, lab, onLab, onPreview, onLeave }) {
           </div>
         ))}
       </div>
-      <div className="tools">{project.stack}</div>
       <div className="end">
-        {project.repo ? (
-          <ExternalLink href={project.repo}>View on GitHub</ExternalLink>
-        ) : (
-          <span>Design in progress</span>
-        )}
-        <CopyButton
-          key={project.id}
-          text={`${window.location.origin}/#${project.id}`}
-          idle="Copy link"
-          onFail={() => 'Copy it from the address bar'}
-        />
-        {next ? (
-          <button onClick={() => onPreview(index + 1)}>Preview {next.name} →</button>
-        ) : (
-          <button onClick={onLeave}>Back to grounds →</button>
-        )}
+        <button onClick={onLeave}>Back to grounds</button>
+        {next && <button onClick={() => onPreview(index + 1)}>Preview {next.name} →</button>}
       </div>
     </>
   )

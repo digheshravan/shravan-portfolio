@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ABOUT, EDUCATION, EXPERIENCE, LINKS, RECOGNITION, SKILLS } from '../data/chapters'
+import { PROJECTS } from '../data/exhibits'
 import { ExternalLink } from './ExternalLink'
 
 function Records({ id, over, title, entries }) {
@@ -9,10 +10,16 @@ function Records({ id, over, title, entries }) {
         <div className="over">{over}</div>
         <h2>{title}</h2>
         <dl>
-          {entries.map(([term, detail]) => (
-            <div key={term}>
-              <dt>{term}</dt>
-              <dd>{detail}</dd>
+          {entries.map(({ when, title, detail, link }) => (
+            <div key={title}>
+              <dt>
+                <span className="when">{when}</span>
+                {title}
+              </dt>
+              <dd>
+                {detail}
+                {link && <ExternalLink href={link}>View certificate</ExternalLink>}
+              </dd>
             </div>
           ))}
         </dl>
@@ -45,7 +52,7 @@ export function Home({ onExplore }) {
   )
 }
 
-export function About() {
+export function About({ onOpen }) {
   return (
     <section id="about">
       <div className="intro">
@@ -53,15 +60,86 @@ export function About() {
         {ABOUT.map((text) => (
           <p key={text}>{text}</p>
         ))}
-        <ExternalLink href={LINKS.resume}>Read my resume</ExternalLink>
+        <div className="actions">
+          <button onClick={() => onOpen(0)}>
+            Open DocMind <span aria-hidden="true">↗</span>
+          </button>
+          <ExternalLink href={LINKS.resume}>Read my resume</ExternalLink>
+        </div>
       </div>
     </section>
   )
 }
 
-export const Skills = () => (
-  <Records id="skills" over="Skills" title="What I build with" entries={SKILLS} />
-)
+const PLACES = {
+  experience: { name: 'Internship at Tyrannix', stop: 8 },
+  recognition: { name: 'Recognition', stop: 9 },
+}
+
+/**
+ * The skills, each one a button that says where it was used. `onGroup` tells the
+ * scene which of the four slabs to slide out.
+ */
+export function Skills({ onGroup, onJump, onOpen }) {
+  const [picked, setPicked] = useState(null)
+
+  function pick(skill, group) {
+    const next = picked?.[0] === skill[0] ? null : skill
+    setPicked(next)
+    onGroup(next && group)
+  }
+
+  return (
+    <section className="chapter records" id="skills">
+      <div className="intro">
+        <div className="over">Skills</div>
+        <h2>What I build with</h2>
+        <dl>
+          {SKILLS.map(([group, skills], i) => (
+            <div key={group}>
+              <dt>{group}</dt>
+              <dd>
+                {skills.map((skill) =>
+                  skill[1] ? (
+                    <button
+                      key={skill[0]}
+                      aria-pressed={picked?.[0] === skill[0]}
+                      onClick={() => pick(skill, i)}
+                    >
+                      {skill[0]}
+                    </button>
+                  ) : (
+                    <span key={skill[0]}>{skill[0]}</span>
+                  )
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <div className="used" role="status">
+          {picked ? (
+            <>
+              <span>Used in</span>
+              {picked[1].map((id) => {
+                const place = PLACES[id]
+                const i = PROJECTS.findIndex((project) => project.id === id)
+                return (
+                  <button key={id} onClick={() => (place ? onJump(place.stop) : onOpen(i))}>
+                    {place?.name ?? PROJECTS[i].name}
+                    {!place && !PROJECTS[i].repo && ' (planned)'}{' '}
+                    <span aria-hidden="true">{place ? '↓' : '↗'}</span>
+                  </button>
+                )
+              })}
+            </>
+          ) : (
+            <span>Select a skill to see where I used it</span>
+          )}
+        </div>
+      </div>
+    </section>
+  )
+}
 
 export function Experience() {
   return (
@@ -91,7 +169,6 @@ export const Education = () => (
   <Records id="education" over="Academic background" title="Education" entries={EDUCATION} />
 )
 
-/** Copies the address, or selects it when the clipboard is unavailable. */
 /** Copies `text`. If the browser refuses, `onFail` helps and returns a new label. */
 export function CopyButton({ id, text, idle, onFail }) {
   const [label, setLabel] = useState(idle)

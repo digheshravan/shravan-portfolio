@@ -4,6 +4,8 @@ import { createCar } from './car'
 import { createLaptop, LAPTOP_WIDTH } from './laptop'
 import { mergeStatic } from './merge'
 import { createQuality } from './quality'
+import { createRibbon } from './ribbon'
+import { createScreen } from './screen'
 
 const $ = (s) => document.querySelector(s),
   V = (...v) => new T.Vector3(...v),
@@ -323,8 +325,7 @@ export function gallery(app, host) {
   const deck = '#30394d',
     rail = '#a6b2ca',
     asphalt = '#121825'
-  const glow = solid('#93dcff'),
-    lightStrip = solid('#effaff')
+  const glow = solid('#93dcff')
   block(deck, 0, -0.37, 0, 17.84, 0.74, 13.64, 0.35)
   block('#566785', 0, -0.51, 0, 17.86, 0.06, 13.63, 0.03)
   block('#20283a', 0, 0.005, 0, 17.62, 0.07, 13.42, 0.035)
@@ -333,7 +334,25 @@ export function gallery(app, host) {
     block(rail, 8.59 * side, 0.056, 0, 0.044, 0.045, 13.14)
   }
   const stations = [],
-    rings = []
+    rings = [],
+    signs = []
+  // Light that spills from an exhibit while the car is parked at it.
+  const spill = tex((g) => {
+    let a = g.createRadialGradient(256, 256, 0, 256, 256, 256)
+    a.addColorStop(0, '#ffffff')
+    a.addColorStop(0.5, '#ffffff8c')
+    a.addColorStop(1, '#ffffff00')
+    g.fillStyle = a
+    g.fillRect(0, 0, 512, 512)
+  })
+  const additive = (options) =>
+    new T.MeshBasicMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+      opacity: 0,
+      ...options,
+    })
   coords.forEach(([x, z], i) => {
     const b = add(new T.Group(), x, 0, z)
     stations.push(b)
@@ -341,9 +360,33 @@ export function gallery(app, host) {
     cylinder(deck, 0, 0.23, 0, 1.73, 0.35, 72, 1.73, b)
     cylinder(rail, 0, 0.42, 0, 1.73, 0.05, 72, 1.73, b)
     cylinder('#11192d', 0, 0.46, 0, 1.64, 0.07, 72, 1.64, b)
-    const rim = make(new T.TorusGeometry(1.51, 0.031, 8, 72), glow, 0, 0.51, 0, b)
+    const rim = make(new T.TorusGeometry(1.51, 0.031, 8, 72), solid('#93dcff'), 0, 0.51, 0, b)
     rim.rotation.x = pi / 2
     rings.push(rim)
+    // Each exhibit has its own paint, so it can light up on its own.
+    const paint = lacquer.clone(),
+      trim = mat(white).clone()
+    paint.emissive.set('#3a66ff')
+    trim.emissive.set('#fff3d8')
+    const pool = make(
+      new T.PlaneGeometry(6.4, 6.4),
+      additive({ map: spill, color: '#3f6dff' }),
+      0,
+      0.09,
+      0,
+      b
+    )
+    const wave = make(
+      new T.TorusGeometry(1.51, 0.045, 8, 72),
+      additive({ color: '#bfeaff' }),
+      0,
+      0.52,
+      0,
+      b
+    )
+    pool.rotation.x = -pi / 2
+    wave.rotation.x = pi / 2
+    for (const o of [pool, wave]) o.castShadow = o.receiveShadow = false
     const icon = add(new T.Group(), 0, 1.17, 0, b)
     icon.rotation.x = -0.84
     // The two exhibits in front of the first straight stay low enough to see over.
@@ -355,7 +398,7 @@ export function gallery(app, host) {
       for (let j = 0; j < 3; j++) {
         const page = add(new T.Group(), 0.18 * (j - 1), 0, 0.21 * (j - 1), icon)
         page.rotation.z = (1 - j) * 0.26
-        block(j === 2 ? white : lacquer, 0, 0, 0, 1.58, 2.15, 0.14, 0.068, page)
+        block(j === 2 ? trim : paint, 0, 0, 0, 1.58, 2.15, 0.14, 0.068, page)
         if (j === 2)
           for (let k = 0; k < 4; k++)
             block(
@@ -375,7 +418,7 @@ export function gallery(app, host) {
       for (let j = 0; j < 4; j++) {
         const height = [0.75, 1.35, 1.1, 2.04][j]
         block(
-          j === 3 ? white : lacquer,
+          j === 3 ? trim : paint,
           (j - 1.5) * 0.6,
           -0.93 + height * 0.5,
           0,
@@ -388,26 +431,20 @@ export function gallery(app, host) {
       }
     }
     if (i === 2) {
-      block(lacquer, 0, 0, 0, 2.2, 2.1, 0.47, 0.22, icon)
+      block(paint, 0, 0, 0, 2.2, 2.1, 0.47, 0.22, icon)
       for (let j = 0; j < 2; j++)
-        block(white, 0, 0, 0.32, 1.5, 0.46, 0.19, 0.065, icon).rotation.z = (j * pi) / 2
+        block(trim, 0, 0, 0.32, 1.5, 0.46, 0.19, 0.065, icon).rotation.z = (j * pi) / 2
     }
     if (i === 3) {
-      make(
-        new T.TorusGeometry(1, 0.16, 16, 64),
-        new T.MeshStandardMaterial({ color: '#dfe3ee', roughness: 0.62 }),
-        0,
-        0,
-        0,
-        icon
-      )
-      cylinder(lacquer, 0, 0, 0, 0.46, 0.4, 40, 0.46, icon).rotation.x = pi / 2
+      make(new T.TorusGeometry(1, 0.16, 16, 64), trim, 0, 0, 0, icon)
+      cylinder(paint, 0, 0, 0, 0.46, 0.4, 40, 0.46, icon).rotation.x = pi / 2
       for (let j = 0; j < 3; j++) {
         const a = j === 2 ? pi : j ? 1.38 : -1.38
-        block(white, 0.64 * sin(a), 0.64 * cos(a), 0, 0.23, 0.76, 0.18, 0.07, icon).rotation.z =
+        block(trim, 0.64 * sin(a), 0.64 * cos(a), 0, 0.23, 0.76, 0.18, 0.07, icon).rotation.z =
           -a
       }
     }
+    signs.push({ icon, paint, trim, pool, wave, rest: icon.position.y, lit: 0 })
   })
   // Centrepiece and track-side light bars
   cylinder(deck, 0, 0.18, 2.64, 0.96, 0.25, 56)
@@ -614,23 +651,63 @@ export function gallery(app, host) {
     while (o && o.parent !== map) o = o.parent
     return stations.indexOf(o)
   }
+  // The car and the laptop answer the pointer too.
+  const carBox = new T.Box3(V(-2.4, 0, -1.1), V(2.4, 1.35, 1.1)),
+    toCar = new T.Matrix4(),
+    deskCam = cam.clone()
+  function onCar(e) {
+    if (scene !== 'map' || !groups.map.visible) return false
+    hit(e)
+    ray.ray.applyMatrix4(toCar.copy(car.matrixWorld).invert())
+    return ray.ray.intersectsBox(carBox)
+  }
+  function onLaptop(e) {
+    if (scene !== 'about' || demo < 0.3) return false
+    const r = canvas.getBoundingClientRect()
+    mouse.set(
+      (2 * (e.clientX - r.left)) / r.width - 1,
+      1 - (2 * (e.clientY - r.top)) / r.height
+    )
+    ray.setFromCamera(mouse, deskCam)
+    return ray.intersectObject(laptop.picture).length > 0
+  }
   canvas.addEventListener(
     'pointermove',
     (e) => {
-      if (
-        scene === 'map' &&
-        Math.abs(travel - 3) < 0.04 &&
-        !moving &&
-        e.pointerType === 'mouse'
-      )
-        select(hit(e))
+      if (e.pointerType !== 'mouse') return
+      const overCar = onCar(e)
+      if (scene === 'map' && Math.abs(travel - 3) < 0.04 && !moving)
+        select(overCar ? -1 : hit(e))
+      const over = onLaptop(e)
+      if (over !== hovering) {
+        hovering = over
+        wake()
+      }
+      canvas.style.cursor = overCar || over || active >= 0 ? 'pointer' : ''
     },
     { signal }
   )
-  canvas.addEventListener('pointerleave', () => select(-1), { signal })
+  canvas.addEventListener(
+    'pointerleave',
+    () => {
+      select(-1)
+      hovering = false
+      wake()
+    },
+    { signal }
+  )
   canvas.addEventListener(
     'click',
     (e) => {
+      if (onLaptop(e)) {
+        app.open?.(0)
+        return
+      }
+      if (onCar(e)) {
+        vehicle.flash()
+        wake()
+        return
+      }
       if (scene !== 'map' || moving || Math.abs(travel - 3) > 0.04) return
       let i = hit(e)
       if (i >= 0) {
@@ -641,7 +718,10 @@ export function gallery(app, host) {
     },
     { signal }
   )
-  stations.forEach((station, i) => mergeStatic(station, [rings[i]]))
+  stations.forEach((station, i) => {
+    mergeStatic(signs[i].icon)
+    mergeStatic(station, [rings[i], signs[i].icon])
+  })
   mergeStatic(map, [...stations, car, model])
   root = groups.about
   const desk = add(new T.Group(), 0, 0, -21.5)
@@ -650,63 +730,9 @@ export function gallery(app, host) {
   block(white, 0, 0.935, 0, 7.285, 0.08, 3.21, 0.043)
   for (let s of [-1, 1]) block(stone, 2.93 * s, 0.44, 0, 0.43, 0.89, 2.85)
   shadow(0, 0.98, 0.1, 5.3, 3.9)
-  const wall = tex(
-    (g, w, h) => {
-      g.scale(1.5, 1.5)
-      w /= 1.5
-      h /= 1.5
-      let grad = g.createLinearGradient(0, 0, w, h)
-      grad.addColorStop(0, '#0d205a')
-      grad.addColorStop(0.5, '#5654f4')
-      grad.addColorStop(1, '#efc1ec')
-      g.fillStyle = grad
-      g.fillRect(0, 0, w, h)
-      for (let i = 0; i < 9; i++) {
-        let j = i * 92
-        let a = g.createLinearGradient(0, j - 166, 0, j + 300)
-        a.addColorStop(0, i % 2 ? '#9888ff' : '#6ec6ff')
-        a.addColorStop(0.48, '#243fca')
-        a.addColorStop(1, '#0a1046')
-        g.fillStyle = a
-        g.beginPath()
-        g.moveTo(0, 160 + j)
-        g.bezierCurveTo(402, j + 300, 611, j - 372, w, j - 150)
-        g.lineTo(w, h)
-        g.lineTo(0, h)
-        g.fill()
-      }
-      g.fillStyle = '#ffffff'
-      g.font = '76px Georgia'
-      g.textAlign = 'center'
-      g.fillText('Shravan Dige', 512, 318)
-      g.font = '22px Helvetica'
-      g.fillText('Software   /   Applied AI', 512, 375)
-      g.fillStyle = '#ffffff44'
-      g.beginPath()
-      g.roundRect(347, 577, 330, 62, 17)
-      g.fill()
-      for (let i = 0; i < 6; i++) {
-        g.fillStyle = ['#77d2f9', '#fffbcf', '#ff805c', '#a2afef', '#86e59a', '#e3e2ef'][i]
-        g.beginPath()
-        g.roundRect(357 + i * 53, 586, 44, 44, 9)
-        g.fill()
-      }
-      // The camera notch and the display's rounded top corners.
-      g.fillStyle = '#050608'
-      g.beginPath()
-      g.roundRect(462, -12, 100, 32, 7)
-      g.fill()
-      g.beginPath()
-      g.rect(0, 0, w, h)
-      g.roundRect(0, 0, w, h + 40, 22)
-      g.fill('evenodd')
-    },
-    1536,
-    993
-  )
-  wall.anisotropy = 8
-  const laptop = createLaptop({ env: studio, screen: wall })
-  laptop.group.scale.setScalar(4.1 / LAPTOP_WIDTH)
+  const screen = createScreen()
+  const laptop = createLaptop({ env: studio, screen: screen.texture })
+  laptop.group.scale.setScalar(4.3 / LAPTOP_WIDTH)
   add(laptop.group, 0, 0.976, 0.06)
   for (let i = 0; i < 4; i++)
     block(
@@ -851,15 +877,33 @@ export function gallery(app, host) {
       g.fillStyle = 'white'
       for (let j = 0; j < 3; j++) g.fillRect(j * 5, 23 * j, 79 - 10 * j, 15)
       g.restore()
-      label('INTERN', 173, 127, '36px Menlo', 'white')
-      label('2026', 832, 127, '42px Menlo', 'white')
-      label('Shravan Dige', 65, 856, 'bold 113px Helvetica', '#101524')
-      label('Flutter Developer Intern', 70, 941, '54px Helvetica', '#334266')
+      label('INTERN', 173, 127, '36px "Instrument Sans Variable", Helvetica', 'white')
+      label('2026', 832, 127, '42px "Instrument Sans Variable", Helvetica', 'white')
+      label(
+        'Shravan Dige',
+        65,
+        856,
+        'bold 113px "Instrument Sans Variable", Helvetica',
+        '#101524'
+      )
+      label(
+        'Flutter Developer Intern',
+        70,
+        941,
+        '54px "Instrument Sans Variable", Helvetica',
+        '#334266'
+      )
       g.fillStyle = '#bec4d2'
       g.fillRect(71, 1012, 882, 3)
-      label('TYRANNIX', 70, 1105, 'bold 43px Helvetica', '#182447')
-      label('MUMBAI', 72, 1175, '33px Menlo', '#51628a')
-      label('18 MAY – 11 JUL', 630, 1175, '34px Menlo', '#344675')
+      label('TYRANNIX', 70, 1105, 'bold 43px "Instrument Sans Variable", Helvetica', '#182447')
+      label('MUMBAI', 72, 1175, '33px "Instrument Sans Variable", Helvetica', '#51628a')
+      label(
+        '18 MAY – 11 JUL',
+        630,
+        1175,
+        '34px "Instrument Sans Variable", Helvetica',
+        '#344675'
+      )
       for (let i = 0; i < 8; i++) {
         g.fillStyle = '#2045d8'
         g.fillRect(632 + i * 41, 1060, 30, 47)
@@ -932,11 +976,13 @@ export function gallery(app, host) {
   block(lacquer, 0, 3.39, 0.121, 0.48, 0.25, 0.133, 0.04, badge)
   // Four interlocking layers for the four skill groups.
   root = groups.skills
+  const slabs = []
   const stack = add(new T.Group())
   stack.rotation.set(0.44, -0.58, 0)
   for (let j = 0; j < 4; j++) {
     const slab = add(new T.Group(), 0, (j - 1.5) * 1.09, 0, stack)
     slab.rotation.y = j * 0.12
+    slabs.push(slab)
     block(j === 3 ? lacquer : j % 2 ? metal : blue, 0, 0, 0, 3.86, 0.41, 3.86, 0.18, slab)
     block(glow, -1.13, 0, 1.93, 0.93, 0.046, 0.018, 0, slab)
     for (let k = 0; k <= j; k++)
@@ -998,7 +1044,7 @@ export function gallery(app, host) {
     const spine = tex(
       (g) => {
         g.fillStyle = j === 2 ? '#12235a' : '#fff'
-        g.font = '46px Georgia'
+        g.font = '46px "Newsreader Variable", Georgia'
         g.textAlign = 'center'
         g.fillText(
           ['Foundations', 'Computer Engineering', 'Business Analytics', 'Applied AI'][j],
@@ -1029,76 +1075,11 @@ export function gallery(app, host) {
     const bottom = rect.height - Math.max(49, h * 0.085)
     return { center: (bottom + end) / 2 / h, available: Math.max(0.24, (bottom - end) / h) }
   }
-  // A pair of fine, twisted ribbons connects the three elevations.
   mergeStatic(desk, [laptop.group])
-  for (const still of [hanger, stack, medal, books]) mergeStatic(still)
-  const threads = add(new T.Group(), 0, 0, 0, world)
+  for (const still of [hanger, ...slabs, medal, books]) mergeStatic(still)
+  const ribbon = createRibbon()
+  world.add(ribbon.group)
   let span = 0
-  function weave(gap, z, anchors) {
-    if (span === gap) return
-    span = gap
-    for (const line of threads.children) {
-      line.geometry.dispose()
-      line.material.dispose()
-    }
-    threads.clear()
-    const paths = anchors.slice(0, -1).map((point, i) => {
-      const end = anchors[i + 1],
-        sign = i % 2 ? 1 : -1,
-        // The first ribbon lands behind the open laptop, not across its screen.
-        behind = i ? 0 : -2.7
-      return [
-        point.clone().add(V(0, -[2.45, 1.24, 1.86, 0.35, 2.86, 2.11, 1.63][i], 0)),
-        point
-          .clone()
-          .lerp(end, 0.37)
-          .add(V(sign * 0.7, 0, -0.3)),
-        point
-          .clone()
-          .lerp(end, 0.58)
-          .add(V(-sign * 1.65, 0, -0.55 + behind * 0.6)),
-        point
-          .clone()
-          .lerp(end, 0.78)
-          .add(V(sign * 0.64, 0, -0.5 + behind)),
-        end.clone().add(V(0, 0, -0.4 + behind)),
-      ]
-    })
-    for (const path of paths) {
-      const curve = new T.CatmullRomCurve3(path)
-      const vertices = [],
-        colors = [],
-        samples = 112,
-        frames = curve.computeFrenetFrames(samples, false)
-      for (let i = 0; i < 19; i++) {
-        const r = i / 18 - 0.5
-        const color = new T.Color('#2545dc').lerp(new T.Color('#9edfff'), (r + 0.5) ** 3)
-        let prev
-        for (let j = 0; j <= samples; j++) {
-          const t = j / samples,
-            angle = t * 5.8 + 0.27
-          const v = curve
-            .getPointAt(t)
-            .addScaledVector(frames.normals[j], r * cos(angle) * 1.45)
-            .addScaledVector(frames.binormals[j], r * sin(angle) * 1.45)
-          if (prev) {
-            vertices.push(...prev.toArray(), ...v.toArray())
-            colors.push(...color.toArray(), ...color.toArray())
-          }
-          prev = v
-        }
-      }
-      const g = new T.BufferGeometry()
-      g.setAttribute('position', new T.Float32BufferAttribute(vertices, 3))
-      g.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
-      threads.add(
-        new T.LineSegments(
-          g,
-          new T.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false })
-        )
-      )
-    }
-  }
   const order = [
     'home',
     'about',
@@ -1133,7 +1114,8 @@ export function gallery(app, host) {
     const gap = Math.max(10.4, 0.55 * Math.max(...distances)),
       z = -gap * 0.39
     const anchors = order.map((_, i) => V(0, (3 - i) * gap, i < 3 ? z : i === 3 ? 0 : -z))
-    weave(gap, z, anchors)
+    if (span !== gap) ribbon.weave(anchors)
+    span = gap
     order.forEach((id, i) => groups[id].position.copy(anchors[i]))
     groups.home.position.y -= 2.1
     groups.about.position.add(V(0, -2.1, 21.5))
@@ -1165,8 +1147,6 @@ export function gallery(app, host) {
       -0.11 + 0.16 * passPhase + (app.reduce ? 0 : x * 0.088)
     )
     hanger.position.x = 0.38
-    // The laptop opens on the way down to the desk and shuts on the way back up.
-    laptop.open(app.reduce ? 1 : ease(clamp((travel - 0.58) / 0.42)))
     const stackedMap = mobile && !(w >= 560 && h < 500 && w > h)
     const overview = stackedMap
       ? Math.max(56, (33 * h) / w)
@@ -1212,11 +1192,8 @@ export function gallery(app, host) {
     sun.position.copy(focus).add(V(-7, 14, 6))
     sun.target = aim
     aim.position.copy(focus)
-    threads.visible = !app.reduce
-    threads.children.forEach((line, j) => {
-      line.visible = j === i && f > 0 && f < 1
-      if (line.visible) line.material.opacity = 0.94 * ease(clamp(Math.min(f, 1 - f) * 4))
-    })
+    ribbon.group.visible = !app.reduce
+    ribbon.show(i, f, dark)
   }
   // Follow the actual road position, including the curved section. Never
   // use the retained card as a zoom trigger between exhibits.
@@ -1247,6 +1224,68 @@ export function gallery(app, host) {
         settling = true
       }
     }
+    return settling
+  }
+  // The laptop opens on the way down to the desk and shuts on the way back up.
+  // It follows the scroll, but a full swing never takes less than LID_SECONDS.
+  const LID_SECONDS = 2.6
+  const DEMO_SECONDS = 2.8
+  let lid = 0,
+    demo = 0,
+    hovering = false
+  function swingLid(dt) {
+    const goal = app.reduce ? 1 : clamp((travel - 0.55) / 0.45)
+    const most = app.reduce ? 1 : dt / LID_SECONDS
+    lid += Math.max(-most, Math.min(most, goal - lid))
+    laptop.open(lid * lid * (3 - 2 * lid))
+    // DocMind starts once the lid is nearly up, and is ready to play again once shut.
+    const before = demo
+    if (app.reduce) demo = 1
+    else if (lid > 0.86) demo = Math.min(1, demo + dt / DEMO_SECONDS)
+    else if (lid < 0.3) demo = 0
+    screen.show(demo, hovering)
+    return lid !== goal || demo !== before
+  }
+  /** Bring up the lights of the exhibit the car has reached, and dim the rest. */
+  function lightSigns(dt) {
+    let settling = false
+    signs.forEach((sign, i) => {
+      const goal = lastStop === i ? 1 : 0
+      const most = app.reduce ? 1 : dt / (goal ? 0.95 : 0.5)
+      const step = Math.max(-most, Math.min(most, goal - sign.lit))
+      sign.lit += step
+      if (sign.lit !== goal) settling = true
+      const k = ease(sign.lit)
+      sign.icon.position.y = sign.rest + 0.17 * k
+      // A single glance towards the car on arrival.
+      sign.icon.rotation.y = goal ? 0.42 * sin(pi * k) : 0
+      sign.paint.emissiveIntensity = k * 0.75
+      sign.trim.emissiveIntensity = k * (0.16 + 0.3 * dark)
+      sign.pool.material.opacity = k * (0.3 + 0.35 * dark)
+      sign.wave.scale.setScalar(1 + 0.42 * k)
+      sign.wave.material.opacity = goal && !app.reduce ? sin(pi * k) * 0.9 : 0
+      rings[i].material.color.lerpColors(ringOff, ringOn, k)
+    })
+    return settling
+  }
+  const ringOff = new T.Color('#93dcff'),
+    ringOn = new T.Color('#ffffff')
+  /** Slide out the slab of the skill group being looked at. The first is on top. */
+  function slideSlabs(dt) {
+    let settling = false
+    slabs.forEach((slab, j) => {
+      const goal = app.skillGroup === slabs.length - 1 - j ? 1 : 0
+      slab.userData.out ??= 0
+      const delta = goal - slab.userData.out
+      if (app.reduce || Math.abs(delta) < 0.001) slab.userData.out = goal
+      else {
+        slab.userData.out += delta * (1 - Math.exp(-dt * 7))
+        settling = true
+      }
+      const out = slab.userData.out * 1.15
+      slab.position.x = sin(slab.rotation.y) * out
+      slab.position.z = cos(slab.rotation.y) * out
+    })
     return settling
   }
   let spin = 0
@@ -1298,9 +1337,9 @@ export function gallery(app, host) {
     else unsettled = true
     if (drive(odometer, dt)) unsettled = true
     if (followCar(dt)) unsettled = true
-    rings.forEach((ring, i) => {
-      ring.material = lastStop === i ? lightStrip : glow
-    })
+    if (swingLid(dt)) unsettled = true
+    if (lightSigns(dt)) unsettled = true
+    if (slideSlabs(dt)) unsettled = true
     const shots = layout()
     if (!reveal || rect.bottom <= 0 || rect.top >= h) {
       card.hidden = true
@@ -1311,6 +1350,10 @@ export function gallery(app, host) {
         (id, i) => (groups[id].visible = app.reduce ? i === t : Math.abs(i - t) < 0.96)
       )
       fly(t, shots)
+      if (Math.round(t) === 1) {
+        cam.updateMatrixWorld()
+        deskCam.copy(cam)
+      }
       if (groups.map.visible) {
         if (app.progress <= 1) $('#groundsTitle').style.opacity = reveal
         if (reveal) {

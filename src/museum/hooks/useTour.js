@@ -32,8 +32,16 @@ export function useTour({ dark, paused }) {
     window.addEventListener('resize', tour.position, { signal })
     tour.position()
 
-    import('../scene/gallery')
-      .then(({ gallery }) => {
+    // The scene letters its own textures, so it waits briefly for the fonts.
+    const fonts = Promise.all(
+      ['400 40px "Newsreader Variable"', '500 20px "Instrument Sans Variable"'].map((font) =>
+        document.fonts.load(font)
+      )
+    ).catch(() => {})
+    const patience = new Promise((resolve) => setTimeout(resolve, 1500))
+
+    Promise.all([import('../scene/gallery'), Promise.race([fonts, patience])])
+      .then(([{ gallery }]) => {
         if (signal.aborted) return
         tour.renderer = gallery(tour, host.current)
         tour.position()

@@ -25,6 +25,10 @@ export function createTour(onLocation) {
     dark: true,
     paused: false,
     reduce: false,
+    // Which skill group is being looked at, or null.
+    skillGroup: null,
+    // Opens a project's page. React fills this in.
+    open: null,
     station,
     showStop,
     jump,

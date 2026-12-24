@@ -24,7 +24,7 @@ No backend, no database, no environment variables. Vercel deploys every push to
 - **React 19** + **Vite 8** (Rolldown), plain JSX
 - **three 0.185**, used directly
 - Hand-written CSS in one file, with custom-property colours
-- System fonts only, so there are no font requests
+- Two open-licence fonts, Newsreader and Instrument Sans, served from the site itself
 
 ## How it's put together
 
@@ -41,6 +41,8 @@ src/
     scene/gallery.js       Every 3D object, the road, the camera and the render loop.
     scene/car.js           The car: body, cabin, wheels, lights and how it leans.
     scene/laptop.js        The MacBook on the About desk, and its opening lid.
+    scene/screen.js        What the MacBook shows: DocMind comparing two sample clauses.
+    scene/ribbon.js        The band of lines that leads from one section to the next.
     scene/merge.js         Joins fixed meshes so each frame needs fewer draw calls.
     scene/quality.js       Lowers 3D detail on devices that can't keep up.
     components/            Header, Footer, Chapters, ProjectGrounds, Dialogs,

@@ -47,11 +47,46 @@ export const ABOUT = [
   'Outside of software, I’m a car enthusiast. I’m especially fond of BMW, Audi and Lamborghini.',
 ]
 
+// Each skill names the places it was used: project ids, 'experience' or
+// 'recognition'. Leave the second value out when nothing on the site shows it.
 export const SKILLS = [
-  ['Software', 'Java, Python, React, Angular, Flutter, Dart and Spring Boot'],
-  ['Intelligence', 'Machine learning, generative AI, retrieval and document analysis'],
-  ['Data', 'SQL, visualisation, financial analysis and Bloomberg Market Concepts'],
-  ['Engineering practice', 'Git, GitHub and REST API development'],
+  [
+    'Software',
+    [
+      ['Java', ['car-rental']],
+      ['Python', ['docmind', 'ipo-risk-decoder']],
+      ['React', ['docmind']],
+      ['Angular', ['car-rental']],
+      ['Flutter', ['medislot', 'experience']],
+      ['Dart', ['medislot']],
+      ['Spring Boot', ['car-rental']],
+    ],
+  ],
+  [
+    'Intelligence',
+    [
+      ['Machine learning'],
+      ['Generative AI', ['docmind']],
+      ['Retrieval', ['docmind', 'experience']],
+      ['Document analysis', ['docmind', 'ipo-risk-decoder']],
+    ],
+  ],
+  [
+    'Data',
+    [
+      ['SQL', ['medislot', 'car-rental']],
+      ['Visualisation'],
+      ['Financial analysis'],
+      ['Bloomberg Market Concepts', ['recognition']],
+    ],
+  ],
+  [
+    'Engineering',
+    [
+      ['Git and GitHub', ['docmind', 'medislot', 'car-rental']],
+      ['REST APIs', ['docmind', 'car-rental']],
+    ],
+  ],
 ]
 
 // Role and general responsibilities only. Never add the internship's project
@@ -66,23 +101,36 @@ export const EXPERIENCE = {
   ],
 }
 
+// Add `link` to an entry to show its certificate.
 export const RECOGNITION = [
-  ['2026 · Bloomberg', 'Market Concepts, Finance Fundamentals and Spreadsheet Analysis'],
-  ['2025 · Smart India Hackathon', 'Selected in the first round at college level'],
-  [
-    '2022 · UI/UX design',
-    'Six weeks of Figma, design systems and responsive design, ending in a capstone project',
-  ],
+  {
+    when: '2026',
+    title: 'Bloomberg certificates',
+    detail: 'Market Concepts, Finance Fundamentals and Spreadsheet Analysis',
+  },
+  {
+    when: '2025',
+    title: 'Smart India Hackathon',
+    detail: 'Selected in the first round at college level',
+  },
+  {
+    when: '2022',
+    title: 'UI/UX design',
+    detail:
+      'Six weeks of Figma, design systems and responsive design, ending in a capstone project',
+  },
 ]
 
 export const EDUCATION = [
-  [
-    '2024–2028 · MBA Tech',
-    'Computer Engineering at Mukesh Patel School of Technology Management & Engineering, NMIMS Mumbai',
-  ],
-  [
-    '2021–2024 · Diploma',
-    'Computer Engineering at Pravin Patil College of Diploma Engineering & Technology',
-  ],
-  ['2020–2021 · SSC', 'Sardar Vallabhbhai Patel Vidyalaya'],
+  {
+    when: '2024–2028',
+    title: 'MBA Tech, Computer Engineering',
+    detail: 'Mukesh Patel School of Technology Management & Engineering, NMIMS Mumbai',
+  },
+  {
+    when: '2021–2024',
+    title: 'Diploma, Computer Engineering',
+    detail: 'Pravin Patil College of Diploma Engineering & Technology',
+  },
+  { when: '2020–2021', title: 'SSC', detail: 'Sardar Vallabhbhai Patel Vidyalaya' },
 ]

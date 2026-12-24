@@ -3,7 +3,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { mergeStatic } from './merge'
 
 /**
- * The car: a two-door coupe modelled in code, in metres, facing +x. It is an
+ * The car: a low mid-engine coupe modelled in code, in metres, facing +x. It is an
  * original shape, not a real make, and carries no badges.
  *
  * The body is one lofted surface. `surface(x, s)` gives any point on it, so
@@ -11,9 +11,9 @@ import { mergeStatic } from './merge'
  */
 
 const { PI, abs, cos, exp, hypot, max, min, sin, sqrt } = Math
-const WHEEL_RADIUS = 0.35
-const ARCH_RADIUS = 0.405
-const AXLES = [-1.34, 1.36]
+const WHEEL_RADIUS = 0.36
+const ARCH_RADIUS = 0.41
+const AXLES = [-1.36, 1.38]
 const SILL = 0.17
 const clamp01 = (n) => max(0, min(1, n))
 const smooth = (n) => {
@@ -47,77 +47,110 @@ function through(keys) {
 }
 
 const TAIL = -2.24
-const NOSE = 2.26
-// Centre-line height, shoulder height and half width along the car.
+const NOSE = 2.28
+// Centre-line height, shoulder height and half width along the car. The
+// shoulders stand above the bonnet over the front wheels.
 const crown = through([
-  [TAIL, 0.86],
-  [-2.05, 0.95],
-  [-1.6, 0.97],
-  [-1, 0.95],
-  [0, 0.92],
-  [0.8, 0.93],
-  [1.3, 0.87],
-  [1.75, 0.76],
-  [2.08, 0.63],
-  [NOSE, 0.49],
+  [TAIL, 0.985],
+  [-2.1, 0.955],
+  [-1.85, 0.93],
+  [-1.3, 0.93],
+  [-0.5, 0.91],
+  [0.3, 0.89],
+  [0.9, 0.845],
+  [1.38, 0.745],
+  [1.8, 0.645],
+  [2.1, 0.55],
+  [NOSE, 0.485],
 ])
 const shoulder = through([
-  [TAIL, 0.78],
-  [-2.05, 0.86],
-  [-1.34, 0.91],
-  [-0.6, 0.84],
-  [0.3, 0.81],
-  [1.36, 0.83],
-  [1.8, 0.7],
-  [2.08, 0.57],
-  [NOSE, 0.44],
+  [TAIL, 0.89],
+  [-2.05, 0.915],
+  [-1.36, 0.945],
+  [-0.75, 0.86],
+  [-0.1, 0.795],
+  [0.6, 0.785],
+  [1.05, 0.81],
+  [1.38, 0.83],
+  [1.75, 0.735],
+  [2.05, 0.62],
+  [NOSE, 0.54],
 ])
 const halfWidth = through([
-  [TAIL, 0.8],
-  [-2.05, 0.91],
-  [-1.34, 0.975],
-  [-0.4, 0.895],
-  [0.4, 0.89],
-  [1.36, 0.955],
-  [1.85, 0.89],
-  [2.1, 0.76],
-  [NOSE, 0.56],
+  [TAIL, 0.93],
+  [-2, 0.985],
+  [-1.36, 1.015],
+  [-0.8, 0.955],
+  [-0.1, 0.905],
+  [0.6, 0.915],
+  [1.38, 0.985],
+  [1.85, 0.955],
+  [2.1, 0.915],
+  [NOSE, 0.86],
 ])
-// How far the side leans in, from the sill up to the shoulder.
+// How far the side leans in, from the sill up to the shoulder. Between the
+// wheels the flank is hollowed out above a fuller sill.
 const flank = through([
-  [0, 0.935],
-  [0.25, 0.975],
+  [0, 0.945],
+  [0.25, 0.985],
   [0.55, 0.985],
-  [0.68, 1],
-  [0.8, 0.99],
-  [1, 0.965],
+  [0.75, 1],
+  [0.88, 0.99],
+  [1, 0.955],
 ])
+const hollow = through([
+  [0, 0],
+  [0.2, 0.005],
+  [0.45, 0.058],
+  [0.66, 0.036],
+  [0.8, 0],
+  [1, 0],
+])
+
+/** Curve the nose and tail round in plan, and tuck the tail in underneath. */
+function bend(p) {
+  const out = abs(p.z) / 0.85
+  const front = smooth((p.x - 1.76) / 0.5)
+  const rear = smooth((-1.8 - p.x) / 0.42)
+  p.x -= front * (0.33 * out ** 2.3 + 0.7 * (p.y - 0.34) ** 2)
+  p.x += rear * (0.15 * out ** 2.6 + 0.3 * max(0, 0.68 - p.y))
+  return p
+}
+// The last few centimetres roll over into the end faces.
+const ROLL = 0.07
+function rolled(x) {
+  const d = clamp01(max(x - NOSE + ROLL, TAIL + ROLL - x) / ROLL)
+  return ROLL * (1 - sqrt(1 - d * d))
+}
 
 const SHOULDER_AT = 0.5
 
 /** Point on the body. `s` runs from the sill (0) over the shoulder to the centre line (1). */
 function surface(x, s, bottom = SILL) {
-  const top = shoulder(x)
+  const inset = rolled(x)
+  const top = shoulder(x) - inset
   const w = halfWidth(x)
   if (s <= SHOULDER_AT) {
     const y = bottom + (top - bottom) * (s / SHOULDER_AT)
-    let z = w * flank((y - SILL) / (top - SILL))
+    const t = clamp01((y - SILL) / (top - SILL))
+    const doors = smooth((x + 1.05) / 0.35) * smooth((1.05 - x) / 0.5)
+    let z = w * (flank(t) - hollow(t) * doors) - inset
     for (const axle of AXLES) {
       const d = hypot(x - axle, y - WHEEL_RADIUS)
-      z += 0.026 * smooth(1 - abs(d - ARCH_RADIUS) / 0.13)
+      z += 0.024 * smooth(1 - abs(d - ARCH_RADIUS) / 0.1)
     }
-    return new T.Vector3(x, y, z)
+    return bend(new T.Vector3(x, y, z))
   }
   const a = (((s - SHOULDER_AT) / (1 - SHOULDER_AT)) * PI) / 2
-  const z = w * flank(1) * max(0, cos(a)) ** 0.8
-  let y = top + (crown(x) - top) * sin(a) ** 0.8
-  // Two soft ridges run up the bonnet.
+  const z = max(0, (w * flank(1) - inset) * max(0, cos(a)) ** 0.8)
+  let y = top + (crown(x) - inset - top) * sin(a) ** 1.1
+  // Two ridges run up the bonnet towards the windscreen pillars.
   y +=
-    0.016 *
-    exp(-(((z - 0.44) / 0.1) ** 2)) *
-    smooth((x - 0.75) / 0.4) *
-    smooth((2.15 - x) / 0.4)
-  return new T.Vector3(x, y, z)
+    0.022 *
+    exp(-(((z - 0.36 - 0.1 * (1.9 - x)) / 0.12) ** 2)) *
+    smooth((x - 1.12) / 0.3) *
+    smooth((2.2 - x) / 0.5)
+  return bend(new T.Vector3(x, y, z))
 }
 
 /** Lower edge of the body: the sill, lifted into a circle over each wheel. */
@@ -126,7 +159,7 @@ function hem(x) {
     const d = x - axle
     if (abs(d) < ARCH_RADIUS) return WHEEL_RADIUS + sqrt(ARCH_RADIUS ** 2 - d * d)
   }
-  return SILL + 0.1 * smooth((-1.75 - x) / 0.45) + 0.03 * smooth((x - 1.8) / 0.4)
+  return SILL + 0.12 * smooth((-1.77 - x) / 0.4) + 0.03 * smooth((x - 1.8) / 0.4)
 }
 
 function grid(points, columns, faces) {
@@ -206,17 +239,38 @@ function beamTexture() {
   return texture
 }
 
+function flareTexture() {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 128
+  const g = canvas.getContext('2d')
+  const light = g.createRadialGradient(64, 64, 0, 64, 64, 64)
+  light.addColorStop(0, '#ffffff')
+  light.addColorStop(0.18, '#e4eeffcc')
+  light.addColorStop(0.5, '#a9c6ff38')
+  light.addColorStop(1, '#a9c6ff00')
+  g.fillStyle = light
+  g.fillRect(0, 0, 128, 128)
+  const texture = new T.CanvasTexture(canvas)
+  texture.colorSpace = T.SRGBColorSpace
+  return texture
+}
+
+// Two quick blinks of the headlights, in seconds.
+const BLINK = 0.34
+const FLASH = BLINK * 2
+
 export function createCar({ lite = false } = {}) {
   const env = studioLight()
   const lit = (options) => new T.MeshStandardMaterial({ envMap: env, ...options })
   const paint = new T.MeshPhysicalMaterial({
-    color: '#c20a12',
-    metalness: 0.55,
-    roughness: 0.3,
+    color: '#c4060f',
+    metalness: 0.18,
+    roughness: 0.42,
+    specularIntensity: 0.55,
     clearcoat: lite ? 0 : 1,
     clearcoatRoughness: 0.06,
     envMap: env,
-    envMapIntensity: 1.6,
+    envMapIntensity: 1.25,
     side: T.DoubleSide,
   })
   const glass = lit({
@@ -268,6 +322,10 @@ export function createCar({ lite = false } = {}) {
   // ---- Body ----------------------------------------------------------------
   const stations = []
   for (let i = 0; i <= 110; i++) stations.push(TAIL + ((NOSE - TAIL) * i) / 110)
+  for (let i = 1; i < 8; i++) {
+    const d = ROLL * (1 - sin((i * PI) / 16))
+    stations.push(NOSE - d, TAIL + d)
+  }
   for (const axle of AXLES)
     for (let i = 0; i <= 28; i++) {
       const x = axle - ARCH_RADIUS * cos((i * PI) / 28)
@@ -276,7 +334,7 @@ export function createCar({ lite = false } = {}) {
       if (i === 28) stations.push(x + 1e-4)
     }
   stations.sort((a, b) => a - b)
-  const HALF = 30
+  const HALF = 36
   const columns = HALF * 2 + 1
   const points = []
   for (const x of stations) {
@@ -290,22 +348,46 @@ export function createCar({ lite = false } = {}) {
   }
   const body = grid(points, columns, (i, j) => {
     const x = stations[i]
-    const inside = abs(j + 0.5 - HALF) < HALF * 0.26
-    return inside && x > -1.5 && x < 0.84 ? 1 : 0
+    const inside = abs(j + 0.5 - HALF) < HALF * (x < -0.5 ? 0.17 : 0.26)
+    return inside && x > -1.25 && x < 0.86 ? 1 : 0
   })
   mesh(body, [paint, cabin])
+  /** A point on the flat of the nose (`dir` 1) or tail (-1). */
+  const face = (dir, y, z) => bend(new T.Vector3(dir > 0 ? NOSE : TAIL, y, z))
   // Close the nose and tail.
   for (const [x, dir] of [
     [NOSE, 1],
     [TAIL, -1],
   ]) {
-    const ring = []
-    for (let j = 0; j < columns; j++) {
-      const p = surface(x, 1 - abs(j - HALF) / HALF, hem(x))
-      ring.push(new T.Vector2((j < HALF ? -p.z : p.z) * -dir, p.y))
+    const cap = []
+    for (let j = 0; j <= HALF; j++) {
+      const p = surface(x, j / HALF, hem(x))
+      for (let k = -8; k <= 8; k++) cap.push(face(dir, p.y, (p.z * k) / 8))
     }
-    const cap = mesh(new T.ShapeGeometry(new T.Shape(ring)), paint, x)
-    cap.rotation.y = (dir * PI) / 2
+    const m = mesh(
+      grid(cap, 17, () => 0),
+      paint
+    )
+  }
+  /** A panel on the nose or tail, between two heights, mirrored if off centre. */
+  function facing(material, dir, z0, z1, low, high, lift = 0.008) {
+    for (const side of z0 === -z1 ? [1] : [-1, 1]) {
+      const list = []
+      for (let i = 0; i <= 16; i++)
+        for (let j = 0; j <= 4; j++) {
+          const v = i / 16
+          const a = typeof low === 'function' ? low(v) : low
+          const b = typeof high === 'function' ? high(v) : high
+          const p = face(dir, a + ((b - a) * j) / 4, side * (z0 + (z1 - z0) * v))
+          p.x += dir * lift
+          list.push(p)
+        }
+      const m = mesh(
+        grid(list, 5, () => 0),
+        material
+      )
+      m.castShadow = false
+    }
   }
 
   /** A panel lying on the body between two x positions and two `s` positions. */
@@ -322,7 +404,9 @@ export function createCar({ lite = false } = {}) {
           const b = typeof s1 === 'function' ? s1(v) : s1
           const s = a + ((b - a) * j) / ns
           const p = surface(x, s)
-          const dx = surface(x + 0.01, s).sub(p)
+          const dx = surface(x - 0.01, s)
+            .sub(p)
+            .negate()
           const ds = surface(x, min(1, s + 0.01)).sub(p)
           p.addScaledVector(dx.cross(ds).normalize(), lift)
           p.z *= side
@@ -337,71 +421,139 @@ export function createCar({ lite = false } = {}) {
     }
   }
 
-  // Swept headlights with a bright signature line, and the front intakes.
+  // Swept headlights: a dark lens, a bright signature line and three lamps.
   panel(
     trim,
-    1.72,
-    2.13,
-    (v) => 0.46 - v * 0.05,
-    (v) => 0.6 + v * 0.02,
-    0.005
+    1.7,
+    2.2,
+    (v) => 0.55 + v * 0.05,
+    (v) => 0.6 + v * 0.14,
+    0.007
   )
   panel(
     lamp,
-    1.78,
-    2.12,
-    (v) => 0.5 - v * 0.035,
-    (v) => 0.53 - v * 0.02,
-    0.011
+    1.72,
+    2.18,
+    (v) => 0.578 + v * 0.127,
+    (v) => 0.594 + v * 0.133,
+    0.013
   )
-  panel(trim, 1.98, 2.24, 0.06, 0.27, 0.005)
-  box(trim, NOSE - 0.012, 0.31, 0, 0.05, 0.13, 0.94, 0.02)
-  box(trim, 2.06, 0.165, 0, 0.42, 0.03, 1.46, 0.014)
-  // Side vents, door gaps, bonnet and boot shut lines, handles.
+  for (let i = 0; i < 3; i++) {
+    const x = 1.95 + i * 0.075
+    panel(lamp, x, x + 0.05, 0.593 + i * 0.014, 0.625 + i * 0.018, 0.013)
+  }
+  // Front intakes, each split by a body-coloured blade, over a flat splitter.
+  facing(
+    trim,
+    1,
+    0.3,
+    0.74,
+    (v) => 0.23 + v * 0.01,
+    (v) => 0.3 + v * 0.12
+  )
+  facing(trim, 1, -0.24, 0.24, 0.23, 0.31)
+  facing(
+    paint,
+    1,
+    0.5,
+    0.53,
+    () => 0.23,
+    () => 0.37,
+    0.02
+  )
+  const splitter = []
+  for (let i = 0; i <= 24; i++) {
+    const z = -0.9 + (1.8 * i) / 24
+    splitter.push(
+      face(1, 0.18, z)
+        .setY(0.19)
+        .add(new T.Vector3(0.05, 0, 0))
+    )
+    splitter.push(new T.Vector3(1.8, 0.19, z))
+  }
+  mesh(
+    grid(splitter, 2, () => 0),
+    trim
+  )
+  // Bonnet vents.
   panel(
     trim,
-    -0.94,
-    -0.7,
-    (v) => 0.27 - v * 0.05,
-    (v) => 0.4 - v * 0.1,
+    1.36,
+    1.6,
+    (v) => 0.7 + v * 0.03,
+    (v) => 0.84 - v * 0.04,
     0.005
   )
-  panel(trim, 0.6, 0.609, 0.08, 0.6, 0.003)
-  panel(trim, -0.61, -0.601, 0.08, 0.6, 0.003)
-  panel(trim, 0.92, 2.02, 0.632, 0.637, 0.003)
-  panel(trim, -2.02, -1.66, 0.64, 0.646, 0.003)
-  panel(alloy, -0.5, -0.32, 0.4, 0.418, 0.012)
-  for (const side of [-1, 1]) box(trim, 0, 0.17, side * 0.855, 1.86, 0.06, 0.1, 0.02)
+  // Side intakes that open towards the rear wheels, and their upper blade.
+  panel(
+    trim,
+    -0.93,
+    -0.3,
+    (v) => 0.14 + v * 0.15,
+    (v) => 0.41 - v * 0.09,
+    0.005
+  )
+  panel(
+    paint,
+    -0.93,
+    -0.52,
+    (v) => 0.26 + v * 0.03,
+    (v) => 0.285 + v * 0.02,
+    0.03
+  )
+  // Door, bonnet and engine-cover shut lines, and flush handles.
+  panel(trim, 0.68, 0.688, 0.07, 0.6, 0.003)
+  panel(trim, -0.42, -0.412, 0.33, 0.6, 0.003)
+  panel(trim, 1, 2.08, 0.655, 0.66, 0.003)
+  panel(trim, -2.08, -1.5, 0.655, 0.661, 0.003)
+  panel(trim, -0.32, -0.12, 0.425, 0.437, 0.006)
+  for (const side of [-1, 1]) box(trim, 0, 0.165, side * 0.865, 1.88, 0.05, 0.12, 0.02)
+  // Liners behind the wheels keep daylight and paint out of the arches.
+  for (const axle of AXLES)
+    for (const side of [-1, 1]) {
+      const liner = new T.CylinderGeometry(
+        ARCH_RADIUS - 0.004,
+        ARCH_RADIUS - 0.004,
+        0.4,
+        40,
+        1,
+        true,
+        PI * 0.46,
+        PI * 1.08
+      )
+      mesh(liner, trim, axle, WHEEL_RADIUS, side * 0.755).rotation.x = PI / 2
+    }
   // Dark underbody, so the wheel arches read as depth.
-  box(trim, 0, 0.42, 0, 3.4, 0.54, 1.3, 0.04)
-  box(trim, 0, 0.23, 0, 4.3, 0.12, 1.3, 0.04)
+  box(trim, 0, 0.4, 0, 3.2, 0.44, 1.34, 0.04)
+  box(trim, -0.05, 0.23, 0, 3.8, 0.1, 1.34, 0.04)
 
   // ---- Cabin ---------------------------------------------------------------
   const roof = through([
-    [-1.86, 0.9],
-    [-1.4, 1.075],
-    [-0.9, 1.21],
-    [-0.35, 1.285],
-    [0.02, 1.27],
-    [0.42, 1.14],
-    [1.02, 0.86],
+    [-1.8, 0.88],
+    [-1.35, 1.005],
+    [-0.85, 1.115],
+    [-0.35, 1.185],
+    [0, 1.185],
+    [0.35, 1.105],
+    [0.75, 0.95],
+    [1.14, 0.755],
   ])
   const waist = through([
-    [-1.86, 0.62],
-    [-1.2, 0.76],
-    [-0.3, 0.79],
-    [0.4, 0.78],
-    [1.02, 0.7],
+    [-1.8, 0.5],
+    [-1.2, 0.66],
+    [-0.4, 0.765],
+    [0.4, 0.77],
+    [1.14, 0.68],
   ])
   const rail = through([
-    [-1.86, 0.5],
-    [-1.2, 0.56],
-    [-0.3, 0.59],
-    [0.3, 0.6],
-    [1.02, 0.64],
+    [-1.8, 0.4],
+    [-1.2, 0.48],
+    [-0.4, 0.55],
+    [0.3, 0.57],
+    [1.14, 0.62],
   ])
   const cabinX = []
-  for (let i = 0; i <= 64; i++) cabinX.push(-1.86 + (2.88 * i) / 64)
+  for (let i = 0; i <= 64; i++) cabinX.push(-1.8 + (2.94 * i) / 64)
   const SIDE = 7
   const RAIL = 2
   const TOP = 9
@@ -409,7 +561,7 @@ export function createCar({ lite = false } = {}) {
   const cabinPoints = []
   for (const x of cabinX) {
     const peak = roof(x)
-    const base = 0.8
+    const base = 0.74
     const edge = peak - 0.055 * smooth((peak - 0.86) / 0.2)
     for (let j = 0; j <= half * 2; j++) {
       const k = half - abs(j - half)
@@ -433,96 +585,148 @@ export function createCar({ lite = false } = {}) {
   const house = grid(cabinPoints, half * 2 + 1, (i, j) => {
     const x = (cabinX[i] + cabinX[i + 1]) / 2
     const k = half - abs(j + 0.5 - half)
-    if (k > SIDE + RAIL) return x > 0.12 || x < -0.72 ? 1 : 0
+    if (k > SIDE + RAIL) return x > 0.14 || x < -0.62 ? 1 : 0
     if (k > SIDE) return 0
-    if (x < -1.12) return 0
-    if (x > -0.66 && x < -0.56) return 2
+    if (x < -0.86) return 0
+    if (x < -0.5) return 2
     return 1
   })
   const roofMesh = mesh(house, [paint, glass, trim])
   roofMesh.renderOrder = 2
   for (const side of [-1, 1]) {
     // Seats, seen through the glass.
-    box(cabin, -0.42, 0.98, side * 0.34, 0.16, 0.34, 0.42, 0.06).rotation.z = 0.22
-    box(cabin, -0.49, 1.15, side * 0.34, 0.09, 0.13, 0.22, 0.04)
+    box(cabin, -0.3, 0.9, side * 0.34, 0.16, 0.34, 0.42, 0.06).rotation.z = 0.22
+    box(cabin, -0.37, 1.06, side * 0.34, 0.09, 0.13, 0.22, 0.04)
     // Mirrors.
-    const mirror = mesh(new T.SphereGeometry(0.1, 20, 14), paint, 0.5, 0.985, side * 0.97)
-    mirror.scale.set(0.72, 0.6, 1.05)
-    box(trim, 0.52, 0.93, side * 0.86, 0.07, 0.035, 0.2, 0.012)
+    const mirror = mesh(new T.SphereGeometry(0.1, 20, 14), paint, 0.56, 0.935, side * 0.93)
+    mirror.scale.set(0.8, 0.52, 1.05)
+    mirror.rotation.y = side * 0.25
+    box(paint, 0.6, 0.885, side * 0.84, 0.06, 0.03, 0.2, 0.012).rotation.x = -side * 0.3
   }
-  box(cabin, 0.42, 0.95, 0, 0.36, 0.08, 1.2, 0.03)
-  const helm = mesh(new T.TorusGeometry(0.15, 0.018, 8, 28), trim, 0.18, 1.0, 0.34)
+  // Louvres over the engine, stepping down the rear glass.
+  for (let i = 0; i < 5; i++) {
+    const x = -0.92 - i * 0.155
+    const slat = box(
+      paint,
+      x - 0.09,
+      roof(x) + 0.012,
+      0,
+      0.085,
+      0.018,
+      2 * rail(x) * 0.84,
+      0.008
+    )
+    slat.rotation.z = Math.atan2(roof(x + 0.05) - roof(x - 0.05), 0.1) - 0.12
+  }
+  box(cabin, 0.5, 0.87, 0, 0.36, 0.08, 1.1, 0.03)
+  const helm = mesh(new T.TorusGeometry(0.15, 0.018, 8, 28), trim, 0.27, 0.93, 0.34)
   helm.rotation.y = PI / 2
   helm.rotation.x = 0.3
 
   // ---- Tail ----------------------------------------------------------------
-  box(trim, TAIL + 0.005, 0.7, 0, 0.05, 0.12, 1.52, 0.02)
-  box(tail, TAIL - 0.016, 0.715, 0, 0.03, 0.032, 1.48, 0.01)
+  // One dark band holds a light bar that hooks down at the ends.
+  facing(
+    trim,
+    -1,
+    -0.8,
+    0.8,
+    () => 0.655,
+    () => 0.785
+  )
+  facing(tail, -1, -0.78, 0.78, 0.742, 0.768, 0.018)
+  facing(
+    tail,
+    -1,
+    0.52,
+    0.78,
+    (v) => 0.735 - v * 0.055,
+    (v) => 0.742 - v * 0.03,
+    0.018
+  )
+  facing(reverse, -1, 0.2, 0.36, 0.68, 0.7, 0.018)
   panel(
     tail,
-    -2.23,
-    -2.0,
-    (v) => 0.42 - v * 0.005,
-    (v) => 0.46 - v * 0.02,
+    -2.2,
+    -2.02,
+    (v) => 0.4 + v * 0.015,
+    (v) => 0.432 - v * 0.004,
     0.01
   )
-  box(trim, TAIL + 0.03, 0.36, 0, 0.12, 0.2, 1.36, 0.03)
-  box(paint, -2.13, 0.955, 0, 0.26, 0.035, 1.42, 0.016).rotation.z = -0.13
+  // The lip of the ducktail, the diffuser and its fins.
+  panel(trim, -2.2, -2.15, 0.52, 1, 0.012)
+  facing(
+    trim,
+    -1,
+    -0.74,
+    0.74,
+    () => 0.29,
+    (v) => 0.5 - 0.09 * (2 * v - 1) ** 4
+  )
+  for (const z of [-0.5, -0.25, 0.25, 0.5])
+    box(trim, face(-1, 0.27, z).x + 0.09, 0.27, z, 0.26, 0.15, 0.022, 0.008)
+  alloy.side = T.DoubleSide
   for (const side of [-1, 1]) {
-    box(reverse, TAIL - 0.02, 0.655, side * 0.5, 0.02, 0.022, 0.2, 0.006)
     const pipe = mesh(
-      new T.CylinderGeometry(0.055, 0.055, 0.14, 24, 1, true),
+      new T.CylinderGeometry(0.062, 0.062, 0.16, 28, 1, true),
       alloy,
-      TAIL,
-      0.34,
-      side * 0.46
+      face(-1, 0.41, 0).x + 0.02,
+      0.41,
+      side * 0.12
     )
     pipe.rotation.z = PI / 2
-    alloy.side = T.DoubleSide
+    const bore = mesh(new T.CircleGeometry(0.06, 24), cabin, 0, 0.41, side * 0.12)
+    bore.position.x = face(-1, 0.41, 0).x - 0.012
+    bore.rotation.y = -PI / 2
   }
 
   // ---- Wheels --------------------------------------------------------------
   const tyre = new T.LatheGeometry(
     [
-      [0.255, -0.115],
-      [0.32, -0.128],
-      [0.343, -0.112],
-      [WHEEL_RADIUS, -0.08],
-      [WHEEL_RADIUS, 0.08],
-      [0.343, 0.112],
-      [0.32, 0.128],
-      [0.255, 0.115],
+      [0.28, -0.12],
+      [0.325, -0.138],
+      [0.35, -0.125],
+      [WHEEL_RADIUS, -0.09],
+      [WHEEL_RADIUS, 0.09],
+      [0.35, 0.125],
+      [0.325, 0.138],
+      [0.28, 0.12],
     ].map(([r, y]) => new T.Vector2(r, y)),
-    48
+    56
   )
   const lip = new T.LatheGeometry(
     [
-      [0.225, 0.02],
-      [0.238, 0.1],
-      [0.262, 0.122],
-      [0.266, 0.112],
+      [0.25, 0.01],
+      [0.262, 0.1],
+      [0.284, 0.128],
+      [0.29, 0.118],
     ].map(([r, y]) => new T.Vector2(r, y)),
-    48
+    56
   )
+  // Each spoke forks into a Y before it meets the rim.
   const spokeShape = new T.Shape()
-  spokeShape.moveTo(-0.021, 0.03)
-  spokeShape.lineTo(-0.014, 0.24)
-  spokeShape.lineTo(0.014, 0.24)
-  spokeShape.lineTo(0.021, 0.03)
+  spokeShape.moveTo(-0.026, 0.03)
+  spokeShape.lineTo(-0.02, 0.13)
+  spokeShape.lineTo(-0.074, 0.258)
+  spokeShape.lineTo(-0.045, 0.266)
+  spokeShape.lineTo(0, 0.165)
+  spokeShape.lineTo(0.045, 0.266)
+  spokeShape.lineTo(0.074, 0.258)
+  spokeShape.lineTo(0.02, 0.13)
+  spokeShape.lineTo(0.026, 0.03)
   const spoke = new T.ExtrudeGeometry(spokeShape, {
-    depth: 0.02,
+    depth: 0.022,
     bevelSize: 0.004,
-    bevelThickness: 0.004,
+    bevelThickness: 0.005,
     bevelSegments: 1,
   })
-  const disc = new T.CylinderGeometry(0.185, 0.185, 0.02, 40)
-  const hubCap = new T.CylinderGeometry(0.045, 0.052, 0.035, 24)
+  const disc = new T.CylinderGeometry(0.205, 0.205, 0.02, 40)
+  const hubCap = new T.CylinderGeometry(0.036, 0.046, 0.035, 24)
   const wheels = []
   const frontAxles = []
   for (const axle of AXLES)
     for (const side of [-1, 1]) {
       const hub = new T.Group()
-      hub.position.set(axle, WHEEL_RADIUS, side * 0.825)
+      hub.position.set(axle, WHEEL_RADIUS, side * (axle > 0 ? 0.835 : 0.86))
       car.add(hub)
       if (axle > 0) frontAxles.push(hub)
       const wheel = new T.Group()
@@ -532,12 +736,9 @@ export function createCar({ lite = false } = {}) {
       mesh(lip, alloy, 0, 0, 0, wheel).rotation.x = (side * PI) / 2
       mesh(disc, steel, 0, 0, side * 0.03, wheel).rotation.x = PI / 2
       mesh(hubCap, trim, 0, 0, side * 0.1, wheel).rotation.x = (side * PI) / 2
-      for (let i = 0; i < 5; i++)
-        for (const split of [-0.17, 0.17]) {
-          const m = mesh(spoke, alloy, 0, 0, side > 0 ? 0.076 : -0.096, wheel)
-          m.rotation.z = (i * 2 * PI) / 5 + split
-        }
-      box(caliper, -0.13, 0.05, side * 0.045, 0.08, 0.18, 0.05, 0.02, hub)
+      for (let i = 0; i < 7; i++)
+        mesh(spoke, alloy, 0, 0, side > 0 ? 0.08 : -0.102, wheel).rotation.z = (i * 2 * PI) / 7
+      box(caliper, -0.15, 0.05, side * 0.045, 0.08, 0.2, 0.05, 0.02, hub)
     }
 
   // ---- Light on the road -----------------------------------------------------
@@ -566,11 +767,27 @@ export function createCar({ lite = false } = {}) {
   wash.position.set(TAIL - 0.7, 0.02, 0)
   car.add(wash)
 
+  // The burst around each headlight when they're flashed.
+  const flare = new T.SpriteMaterial({
+    map: flareTexture(),
+    transparent: true,
+    depthWrite: false,
+    blending: T.AdditiveBlending,
+    opacity: 0,
+  })
+  for (const side of [-1, 1]) {
+    const burst = new T.Sprite(flare)
+    burst.scale.setScalar(1.7)
+    burst.position.set(NOSE + 0.1, 0.62, side * 0.62)
+    car.add(burst)
+  }
+
   const off = new T.Color('#8c0d10')
   const on = new T.Color('#ff3b2a')
   const lampOff = new T.Color('#3a3d44')
   const lampOn = new T.Color('#ffffff')
   const state = { pitch: 0, roll: 0, brake: 0 }
+  let flashing = 0
 
   /**
    * Settle the body and lights towards where the driving says they should be.
@@ -590,7 +807,13 @@ export function createCar({ lite = false } = {}) {
     chassis.rotation.set(state.roll, 0, state.pitch)
     tail.color.lerpColors(off, on, state.brake)
     pool.opacity = state.brake * night * 0.8
-    beam.opacity = 0.12 + night * 0.88
+    if (flashing) {
+      flashing = max(0, flashing - dt)
+      moving = true
+    }
+    const burst = sin((PI * (flashing % BLINK)) / BLINK) ** 2
+    flare.opacity = burst
+    beam.opacity = min(1, 0.12 + night * 0.68 + burst * 0.6)
     reverse.color.copy(reversing ? lampOn : lampOff)
     return moving
   }
@@ -605,6 +828,8 @@ export function createCar({ lite = false } = {}) {
     frontAxles,
     wheelRadius: WHEEL_RADIUS,
     react,
+    /** Blink the headlights at whoever clicked the car. */
+    flash: () => (flashing = FLASH),
     dispose: () => env.dispose(),
   }
 }
